@@ -42,6 +42,12 @@
   #  pushing a local branch that does not yet have an upstream.
   autoSetupRemote = true
 
+[rebase]
+  autoStash = true
+  autoSquash = true
+  updateRefs = true
+  missingCommitsCheck = error
+
 [rerere]
   ## Record resolved merge conflicts and automatically reuse
   #  previous resolutions when encountering the same conflicts.
@@ -66,3 +72,4 @@
   last = log -1 HEAD
   unstage = restore --staged
   graph = log --graph --decorate --oneline --all
+  pushf = push --force-with-lease
