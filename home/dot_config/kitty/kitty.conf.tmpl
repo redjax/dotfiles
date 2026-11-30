@@ -110,7 +110,13 @@ wayland_titlebar_color background
 macos_titlebar_color background
 
 ## Breathing room so text isn't jammed against the edges
-window_padding_width 8
+#  Vertical is optional.
+#  Syntax:
+#    window_padding_width <vertical> <horizontal>
+#
+#  When using 4 values, the numbers are:
+#    <top> <right> <bottom> <left>
+window_padding_width 1 10 8 10
 
 ###########
 # Tab bar #
