@@ -266,6 +266,21 @@ if command -v trivy &>/dev/null; then
 fi
 
 ##########
+# Gopass #
+##########
+
+if command -v gopass &>/dev/null; then
+  GOPASS_COMPLETION="{{ .chezmoi.homeDir }}/.local/share/zsh/site-functions/_gopass"
+
+  if [[ ! -f "$GOPASS_COMPLETION" ]]; then
+    mkdir -p "$(dirname "$GOPASS_COMPLETION")"
+    gopass completion zsh > "$GOPASS_COMPLETION"
+  fi
+
+  source_completion "$GOPASS_COMPLETION"
+fi
+
+##########
 # Zellij #
 ##########
 
