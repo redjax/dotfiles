@@ -59,5 +59,10 @@ if command -v tmux &>/dev/null; then
   alias tma="tmux a -t"
 fi
 
+## Gopass
+if command -v gopass >&/dev/null; then
+  alias pass="gopass"
+fi
+
 ## Misc
 alias myip='curl -s http://ipecho.net/plain; echo'
