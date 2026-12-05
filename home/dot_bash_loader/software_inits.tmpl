@@ -195,3 +195,20 @@ fi
 if [[ -x "{{ .chezmoi.homeDir }}/Applications/Espanso.AppImage" ]]; then
     alias espanso="{{ .chezmoi.homeDir }}/Applications/Espanso.AppImage"
 fi
+
+##########
+# Gopass #
+##########
+
+if command -v gopass &>/dev/null; then
+  GOPASS_BASH_COMPLETION="{{ .chezmoi.homeDir }}/.local/share/bash-completion/completions/gopass"
+
+  if [[ ! -f "$GOPASS_BASH_COMPLETION" ]]; then
+    mkdir -p "$(dirname "$GOPASS_BASH_COMPLETION")"
+    gopass completion bash > "$GOPASS_BASH_COMPLETION"
+  fi
+
+  if [[ -f "$GOPASS_BASH_COMPLETION" ]]; then
+    source "$GOPASS_BASH_COMPLETION"
+  fi
+fi
