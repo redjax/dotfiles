@@ -22,3 +22,8 @@ fi
 if command -v gopass >&/dev/null; then
   alias pass="gopass"
 fi
+
+## Use SSH kitten when KiTTY is the terminal
+if [[ "$TERM" = "xterm-kitty" ]]; then
+  alias ssh='kitten ssh'
+fi
