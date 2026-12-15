@@ -136,15 +136,9 @@ if [[ -d "{{ .chezmoi.homeDir }}/.local/share/intelli-shell" ]]; then
 fi
 
 ## Atuin
-if [[ -d "{{ .chezmoi.homeDir }}/.atuin" ]]; then
-  export PATH="{{ .chezmoi.homeDir }}/.atuin/bin:$PATH"
-
-  if command -v atuin &>/dev/null; then
-    . "{{ .chezmoi.homeDir }}/.atuin/bin/env"
-
-    [[ -f ~/.bash-preexec.sh ]] && source ~/.bash-preexec.sh
-    eval "$(atuin init bash)"
-  fi
+if command -v atuin &>/dev/null; then
+  [[ -f ~/.bash-preexec.sh ]] && source ~/.bash-preexec.sh
+  eval "$(atuin init bash)"
 fi
 
 ## k0s

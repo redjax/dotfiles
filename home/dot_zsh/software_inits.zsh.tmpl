@@ -251,8 +251,7 @@ fi
 # Atuin shell history tracker #
 ###############################
 if command -v atuin &>/dev/null; then
-    source_if_exists "{{ .chezmoi.homeDir }}/.atuin/bin/env"
-    eval "$(atuin init zsh)"
+  eval "$(atuin init zsh)"
 fi
 
 #########
