@@ -18,7 +18,7 @@ jobs:
           fetch-depth: 0 # Trufflehog needs full history
 
       - name: Run Trufflehog scan on source
-        uses: trufflesecurity/trufflehog@261ebfaabfe0c8469efa3509e8515349bf96b968 # main
+        uses: trufflesecurity/trufflehog@a887522f88e5a775239f8fac5ed1dd7cb29e0e9b # main
         with:
           extra_args: --results=verified,unknown --json
         continue-on-error: true
