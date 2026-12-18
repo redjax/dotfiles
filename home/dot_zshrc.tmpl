@@ -341,9 +341,6 @@ if [[ -z "$ZSH_THEME" ]] || [[ "$ZSH_THEME" == "" ]]; then
     PROMPT='[%1v]%(?..%F{red} X %?%f) %F{green}%n@%m%f:%F{blue}%~%f %F{yellow}${vcs_info_msg_0_}%f%# '
 fi
 
-## Source aliases
-[[ -f "{{ .chezmoi.homeDir }}/.zsh/aliases.zsh" ]] && source "{{ .chezmoi.homeDir }}/.zsh/aliases.zsh" || true
-
 ##################
 # Software inits #
 ##################
@@ -409,3 +406,6 @@ bindkey '^[OC' forward-char             # Right arrow (application mode)
 ## Performance profiling results (must also uncomment zmodload at top)
 #  Uncomment the line below to see profiling results on shell startup
 # zprof
+
+## Source aliases
+[[ -f "{{ .chezmoi.homeDir }}/.zsh/aliases.zsh" ]] && source "{{ .chezmoi.homeDir }}/.zsh/aliases.zsh" || true
