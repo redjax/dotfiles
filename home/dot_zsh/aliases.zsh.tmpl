@@ -64,5 +64,39 @@ if command -v gopass >&/dev/null; then
   alias pass="gopass"
 fi
 
-## Misc
+#######
+# GPG #
+#######
+
+alias gpgls="gpg --list-secret-keys --keyid-format LONG"
+alias gpgpub="gpg --list-keys --keyid-format LONG"
+alias gpgfp="gpg --fingerprint"
+
+## Key management
+alias gpggen="gpg --full-generate-key"
+alias gpgdel="gpg --delete-secret-and-public-key"
+alias gpgedit="gpg --edit-key"
+
+## Encryption / decryption
+alias gpgenc="gpg --encrypt"
+alias gpgdec"gpg --decrypt"
+alias gpgsign="gpg --sign"
+alias gpgverify="gpg --verify"
+
+## Key export
+alias gpgexport="gpg --armor --export"
+alias gpgexportsec="gpg --armor --export-secret-keys"
+alias gpgexportsub="gpg --armor --export-secret-subkeys"
+
+## Key import
+alias gpgimport="gpg --import"
+
+## Configuration
+alias gpgconf="gpg --list-config"
+alias gpgversion="gpg --version"
+
+########
+# Misc #
+########
+
 alias myip='curl -s http://ipecho.net/plain; echo'
