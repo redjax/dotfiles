@@ -1,14 +1,14 @@
 layout {
-    // Top status bar
-    pane size=1 borderless=true {
-        plugin location="tab-bar"
-    }
+  // Top status bar
+  pane size=1 borderless=true {
+    plugin location="tab-bar"
+  }
 
-    // Main pane(s)
-    pane
+  // Main pane(s)
+  pane
 
-    // Bottom status bar
-    pane size=1 borderless=true {
-        plugin location="status-bar"
-    }
+  // Bottom status bar
+  pane size=1 borderless=true {
+    plugin location="status-bar"
+  }
 }

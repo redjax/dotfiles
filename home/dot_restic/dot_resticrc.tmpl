@@ -6,13 +6,13 @@ export RESTIC_REPOSITORY_FILE="{{ .chezmoi.homeDir }}/.restic/repo_path"
 
 ## Check for .resticrc.local
 if [[ -f ~/.resticrc ]]; then
-     . ~/.resticrc
+  . ~/.resticrc
 fi
 
 if [[ -f ~/.resticrc.local ]]; then
-     . ~/.resticrc.local
+  . ~/.resticrc.local
 fi
 
 if [[ -f ~/.restic/.resticrc.local ]]; then
-     . ~/.restic/.resticrc.local
+  . ~/.restic/.resticrc.local
 fi

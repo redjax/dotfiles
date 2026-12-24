@@ -15,3 +15,11 @@ space_redirects = true
 [*.tmpl]
 indent_style = space
 indent_size = 2
+
+[*.toml]
+indent_style = space
+indent_size = 2
+
+[*.kdl]
+indent_style = space
+indent_size = 2

@@ -27,11 +27,13 @@ EORC
 
 run_segment() {
   __process_settings
+
   if shell_is_macos; then
     battery_status=$(__battery_macos)
   else
     battery_status=$(__battery_linux)
   fi
+
   if [ -z "$battery_status" ]; then
     echo "$ADAPTER "
     return
@@ -48,6 +50,7 @@ run_segment() {
       output=$(__generate_hearts "${battery_status/* /}")
       ;;
   esac
+
   if [ -n "$output" ]; then
     echo "$output"
   fi
@@ -57,6 +60,7 @@ __process_settings() {
   if [ -z "$TMUX_POWERLINE_SEG_BATTERY_TYPE" ]; then
     export TMUX_POWERLINE_SEG_BATTERY_TYPE="${TMUX_POWERLINE_SEG_BATTERY_TYPE_DEFAULT}"
   fi
+
   if [ -z "$TMUX_POWERLINE_SEG_BATTERY_NUM_HEARTS" ]; then
     export TMUX_POWERLINE_SEG_BATTERY_NUM_HEARTS="${TMUX_POWERLINE_SEG_BATTERY_NUM_HEARTS_DEFAULT}"
   fi
@@ -82,11 +86,14 @@ __battery_macos() {
           export fully_charged=$value
           ;;
       esac
+
       if [[ -n $maxcap && -n $curcap && -n $extconnect ]]; then
         charge=$(pmset -g batt | grep -o "[0-9][0-9]*\%" | rev | cut -c 2- | rev)
+
         if [[ ("$fully_charged" == "Yes" || $charge -eq 100) && $extconnect == "Yes" ]]; then
           return
         fi
+
         if [[ "$extconnect" == "Yes" ]]; then
           echo "$BATTERY_CHARGE $charge"
         else
@@ -125,6 +132,7 @@ __cutinate() {
     else
       echo -n $BATTERY_FULL
     fi
+
     echo -n " "
     perc=$((perc + inc))
   done
@@ -142,6 +150,7 @@ __generate_hearts() {
       hearts_output+="$HEART_EMPTY "
     fi
   done
+
   echo "$hearts_output"
 }
 
@@ -156,6 +165,7 @@ __linux_get_bat() {
     if [ ! -r "$full" ]; then
       full="$bat/energy_full"
     fi
+
     if [ ! -r "$now" ]; then
       now="$bat/energy_now"
     fi
@@ -163,6 +173,7 @@ __linux_get_bat() {
     if [ -r "$full" ] && [ -r "$now" ]; then
       local bf
       local bn
+
       bf=$(cat "$full")
       bn=$(cat "$now")
       total_full=$((total_full + bf))
@@ -174,6 +185,7 @@ __linux_get_bat() {
     if [ "$total_now" -gt "$total_full" ]; then
       total_now=$total_full
     fi
+
     echo "$BATTERY_MED $((100 * total_now / total_full))"
   fi
 }

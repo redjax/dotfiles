@@ -163,7 +163,7 @@ fi
 ## Source ~/.bashrc.local if it exists
 # echo ".bashrc.local exists: $([ -f {{ .chezmoi.homeDir }}/.bashrc.local ])"
 if [[ -f "{{ .chezmoi.homeDir }}/.bashrc.local" ]]; then
-    # echo "Sourcing ~/.bashrc.local"
+  # echo "Sourcing ~/.bashrc.local"
   . "{{ .chezmoi.homeDir }}/.bashrc.local"
 fi
 

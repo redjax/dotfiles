@@ -9,11 +9,11 @@
 {{- end -}}
 
 [data.git]
-    configure = {{ $configureGit }}
+  configure = {{ $configureGit }}
 
 {{- if $configureGit }}
 
 [data.git.user]
-    name = {{ $gitName | quote }}
-    email = {{ $gitEmail | quote }}
+  name = {{ $gitName | quote }}
+  email = {{ $gitEmail | quote }}
 {{- end }}
