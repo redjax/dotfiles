@@ -6,24 +6,23 @@ if command -v pyenv > /dev/null 2>&1; then
 fi
 
 ## NVM
-# if command -v nvm > /dev/null 2>&1; then
-#   export NVM_DIR="{{ .chezmoi.homeDir }}/.nvm"
-#   [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-#   [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
-# fi
 if [[ -d "{{ .chezmoi.homeDir }}/.nvm" ]]; then
   ## Add nvm to shell
   export NVM_DIR="{{ .chezmoi.homeDir }}/.nvm"
+
   ## Load nvm
   [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+
   ## This loads nvm bash_completion
   # [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  ## This loads nvm bash_completion
 
 elif [[ -d "{{ .chezmoi.homeDir }}/.config/nvm" ]]; then
   ## Add nvm to shell
   export NVM_DIR="{{ .chezmoi.homeDir }}/.config/nvm"
+
   ## Load nvm
   [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+
   ## This loads nvm bash_completion
   # [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  ## This loads nvm bash_>
 fi
@@ -33,13 +32,13 @@ fi
 
 ## Homebrew / Linuxbrew
 if [[ -x "/home/linuxbrew/.linuxbrew/bin/brew" ]]; then
-    eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+  eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
 
-    ## Add ~/Applications dir to PATH
-    export PATH="${PATH}:{{ .chezmoi.homeDir }}/Applications"
+  ## Add ~/Applications dir to PATH
+  export PATH="${PATH}:{{ .chezmoi.homeDir }}/Applications"
 
-    ## Disable Homebrew analytics
-    export HOMEBREW_NO_ANALYTICS=1
+  ## Disable Homebrew analytics
+  export HOMEBREW_NO_ANALYTICS=1
 fi
 
 ## Go
@@ -49,7 +48,7 @@ export GOPATH="{{ .chezmoi.homeDir }}/go"
 
 ## Set GOROOT
 if [ -d "/usr/local/go" ]; then
-    export GOROOT="/usr/local/go"
+  export GOROOT="/usr/local/go"
 fi
 
 ## Add Go binaries to PATH
@@ -67,7 +66,7 @@ export GOTOOLCHAIN=local
 if [[ -f {{ .chezmoi.homeDir }}/.local/bin/chezmoi ]]; then
   export PATH="$PATH:{{ .chezmoi.homeDir }}/.local/bin"
 elif [[ -f {{ .chezmoi.homeDir }}/bin/chezmoi ]]; then
-  # This is chezmoi's default path
+  ## This is chezmoi's default path
   export PATH="$PATH:{{ .chezmoi.homeDir }}/bin"
 fi
 
@@ -149,7 +148,7 @@ fi
 
 ## Aqua (github.com/aquaproj/aqua)
 if command -v aqua &>/dev/null || [[ -f "${AQUA_ROOT_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/aquaproj-aqua}/bin/aqua" ]]; then
-    export PATH="${AQUA_ROOT_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/aquaproj-aqua}/bin:$PATH"
+  export PATH="${AQUA_ROOT_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/aquaproj-aqua}/bin:$PATH"
 fi
 
 ## Cargo
@@ -176,10 +175,10 @@ fi
 
 ## Flyline
 if [[ -f "{{ .chezmoi.homeDir }}/.local/lib/libflyline.so" ]]; then
-    if enable -f "{{ .chezmoi.homeDir }}/.local/lib/libflyline.so" flyline 2>/dev/null; then
-        # flyline loaded successfully
-        :
-    fi
+  if enable -f "{{ .chezmoi.homeDir }}/.local/lib/libflyline.so" flyline 2>/dev/null; then
+    # flyline loaded successfully
+    :
+  fi
 fi
 
 ###########
@@ -187,7 +186,7 @@ fi
 ###########
 
 if [[ -x "{{ .chezmoi.homeDir }}/Applications/Espanso.AppImage" ]]; then
-    alias espanso="{{ .chezmoi.homeDir }}/Applications/Espanso.AppImage"
+  alias espanso="{{ .chezmoi.homeDir }}/Applications/Espanso.AppImage"
 fi
 
 ##########

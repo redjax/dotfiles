@@ -37,6 +37,7 @@ install_wl_clipboard() {
   esac
 
   echo "wl-clipboard installed"
+
   return 0
 }
 

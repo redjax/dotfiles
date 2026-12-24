@@ -1,7 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/espanso/espanso/dev/schemas/match.schema.json
 
 matches:
-
   - trigger: ":utcdate"
     replace: "{{utcDate}}"
     vars:

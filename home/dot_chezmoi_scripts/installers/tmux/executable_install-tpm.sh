@@ -16,6 +16,7 @@ function install_tpm {
 
   echo "Cloning tpm repository"
   git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
+
   if [[ $? -ne 0 ]]; then
     echo "[ERROR] error while cloning tpm repository to ~/.tmux/plugins/tpm"
     return 1
@@ -27,6 +28,7 @@ function install_tpm {
 
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
   install_tpm "$@"
+
   if [[ $? -ne 0 ]]; then
     echo "Failed to install tpm"
     exit 1

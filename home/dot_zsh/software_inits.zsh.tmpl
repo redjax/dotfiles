@@ -79,25 +79,28 @@
 
 ## Add a directory to PATH if it exists and isn't already in PATH
 path_add() {
-    [[ -d $1 ]] || return
-    case ":$PATH:" in
-        *":$1:"*) return ;;  # Already in PATH
-        *) PATH="$PATH:$1" ;;
-    esac
+  [[ -d $1 ]] || return
+
+  case ":$PATH:" in
+    *":$1:"*) return ;;  # Already in PATH
+    *) PATH="$PATH:$1" ;;
+  esac
 }
 
 ## Source a file if it exists
 source_if_exists() {
-    [[ -f $1 ]] && source "$1"
+  [[ -f $1 ]] && source "$1"
 }
 
 ## Source a zsh completion file only if it exists and is valid
 #  Checks for #compdef header to avoid sourcing garbage (e.g. help text)
 source_completion() {
-    [[ -f $1 ]] || return 0
-    local first
-    read -r first < "$1"
-    [[ "$first" == \#compdef\ * ]] && source "$1"
+  [[ -f $1 ]] || return 0
+
+  local first
+  read -r first < "$1"
+
+  [[ "$first" == \#compdef\ * ]] && source "$1"
 }
 
 ## --------------------------------------------------------------------------------------------
@@ -110,7 +113,7 @@ source_completion() {
 ## Source it here for any runtime hooks
 CHEZMOI_ZSH_COMPLETION="{{ .chezmoi.homeDir }}/.local/share/zsh/site-functions/_chezmoi"
 if command -v chezmoi &>/dev/null; then
-    source_completion "$CHEZMOI_ZSH_COMPLETION"
+  source_completion "$CHEZMOI_ZSH_COMPLETION"
 fi
 
 ##########
@@ -118,28 +121,28 @@ fi
 ##########
 
 if command -v direnv >&/dev/null; then
-    eval "$(direnv hook zsh)"
+  eval "$(direnv hook zsh)"
 fi
 
 #########
 # Pyenv #
 #########
 if command -v pyenv &>/dev/null; then
-    path_add "{{ .chezmoi.homeDir }}/.pyenv/bin"
+  path_add "{{ .chezmoi.homeDir }}/.pyenv/bin"
 
-    eval "$(pyenv init -)"
-    eval "$(pyenv virtualenv-init -)"
+  eval "$(pyenv init -)"
+  eval "$(pyenv virtualenv-init -)"
 fi
 
 ##############################
 # NVM (Node Version Manager) #
 ##############################
 if [[ -d "{{ .chezmoi.homeDir }}/.nvm" ]]; then
-    export NVM_DIR="{{ .chezmoi.homeDir }}/.nvm"
-    source_if_exists "$NVM_DIR/nvm.sh" || true
+  export NVM_DIR="{{ .chezmoi.homeDir }}/.nvm"
+  source_if_exists "$NVM_DIR/nvm.sh" || true
 elif [[ -d "{{ .chezmoi.homeDir }}/.config/nvm" ]]; then
-    export NVM_DIR="{{ .chezmoi.homeDir }}/.config/nvm"
-    source_if_exists "$NVM_DIR/nvm.sh"
+  export NVM_DIR="{{ .chezmoi.homeDir }}/.config/nvm"
+  source_if_exists "$NVM_DIR/nvm.sh"
 fi
 
 ####################
@@ -152,11 +155,11 @@ DOCKER_COMPLETION="{{ .chezmoi.homeDir }}/.local/share/zsh/site-functions/_docke
 DOCKER_COMPOSE_COMPLETION="{{ .chezmoi.homeDir }}/.local/share/zsh/site-functions/_docker-compose"
 
 if command -v docker &>/dev/null; then
-    source_completion "$DOCKER_COMPLETION"
+  source_completion "$DOCKER_COMPLETION"
 
-    if docker compose version &>/dev/null 2>&1; then
-        source_completion "$DOCKER_COMPOSE_COMPLETION"
-    fi
+  if docker compose version &>/dev/null 2>&1; then
+    source_completion "$DOCKER_COMPOSE_COMPLETION"
+  fi
 fi
 
 ###################
@@ -168,17 +171,18 @@ UV_COMPLETION="{{ .chezmoi.homeDir }}/.local/share/zsh/site-functions/_uv"
 UVX_COMPLETION="{{ .chezmoi.homeDir }}/.local/share/zsh/site-functions/_uvx"
 
 if command -v uv &>/dev/null; then
-    source_completion "$UV_COMPLETION"
-    source_completion "$UVX_COMPLETION"
+  source_completion "$UV_COMPLETION"
+  source_completion "$UVX_COMPLETION"
 fi
 
 ########################
 # Homebrew / Linuxbrew #
 ########################
 if [[ -x "/home/linuxbrew/.linuxbrew/bin/brew" ]]; then
-    eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-    ## Disable telemetry
-    export HOMEBREW_NO_ANALYTICS=1
+  eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+
+  ## Disable telemetry
+  export HOMEBREW_NO_ANALYTICS=1
 fi
 
 ###############
@@ -193,38 +197,38 @@ path_add "/opt/gobins"
 
 INTELLI_HOME="{{ .chezmoi.homeDir }}/.local/share/intelli-shell"
 if [[ -d "$INTELLI_HOME" ]]; then
-    export INTELLI_HOME
+  export INTELLI_HOME
 
-    # Optional hotkeys (uncomment if you want to customize)
-    # export INTELLI_SEARCH_HOTKEY="\\C-@"
-    # export INTELLI_VARIABLE_HOTKEY="\\C-l"
-    # export INTELLI_BOOKMARK_HOTKEY="\\C-b"
-    # export INTELLI_FIX_HOTKEY="\\C-x"
-    # export INTELLI_SKIP_ESC_BIND=0
+  # Optional hotkeys (uncomment if you want to customize)
+  # export INTELLI_SEARCH_HOTKEY="\\C-@"
+  # export INTELLI_VARIABLE_HOTKEY="\\C-l"
+  # export INTELLI_BOOKMARK_HOTKEY="\\C-b"
+  # export INTELLI_FIX_HOTKEY="\\C-x"
+  # export INTELLI_SKIP_ESC_BIND=0
 
-    # Optional alias
-    # alias is="intelli-shell"
+  # Optional alias
+  # alias is="intelli-shell"
 
-    # Add to PATH using helper function
-    path_add "$INTELLI_HOME/bin"
+  # Add to PATH using helper function
+  path_add "$INTELLI_HOME/bin"
 
-    # Run IntelliShell zsh init
-    eval "$(intelli-shell init zsh)"
+  # Run IntelliShell zsh init
+  eval "$(intelli-shell init zsh)"
 fi
 
 ####################
 # Dotnet CLI tools #
 ####################
 if [[ -d "{{ .chezmoi.homeDir }}/.dotnet" ]]; then
-    export DOTNET_TOOLS="{{ .chezmoi.homeDir }}/.dotnet/tools"
-    path_add "$DOTNET_TOOLS"
+  export DOTNET_TOOLS="{{ .chezmoi.homeDir }}/.dotnet/tools"
+  path_add "$DOTNET_TOOLS"
 fi
 
 #########################
 # Terraform completions #
 #########################
 if command -v terraform &>/dev/null; then
-    complete -o nospace -C "$(command -v terraform)" terraform
+  complete -o nospace -C "$(command -v terraform)" terraform
 fi
 
 ########################
@@ -236,15 +240,15 @@ fi
 #    mise use -g usage
 
 if command -v mise &>/dev/null; then
-    ## Activate mise (required for mise-installed tools to work)
-    eval "$(mise activate zsh)"
+  ## Activate mise (required for mise-installed tools to work)
+  eval "$(mise activate zsh)"
 
-    ## Setup completions only if usage is available
-    ## Completion file is generated in .zshrc before compinit
-    if command -v usage &>/dev/null; then
-        MISE_COMPLETION="{{ .chezmoi.homeDir }}/.local/share/zsh/site-functions/_mise"
-        source_completion "$MISE_COMPLETION"
-    fi
+  ## Setup completions only if usage is available
+  ## Completion file is generated in .zshrc before compinit
+  if command -v usage &>/dev/null; then
+    MISE_COMPLETION="{{ .chezmoi.homeDir }}/.local/share/zsh/site-functions/_mise"
+    source_completion "$MISE_COMPLETION"
+  fi
 fi
 
 ###############################
@@ -260,8 +264,8 @@ fi
 
 ## Completion file is generated in .zshrc before compinit
 if command -v trivy &>/dev/null; then
-    TRIVY_COMPLETION="{{ .chezmoi.homeDir }}/.local/share/zsh/site-functions/_trivy"
-    source_completion "$TRIVY_COMPLETION"
+  TRIVY_COMPLETION="{{ .chezmoi.homeDir }}/.local/share/zsh/site-functions/_trivy"
+  source_completion "$TRIVY_COMPLETION"
 fi
 
 ##########
@@ -286,30 +290,30 @@ fi
 ## Generate zellij completion file
 #  Note: Completion file is generated in .zshrc before compinit
 if command -v zellij &>/dev/null; then
-    ZELLIJ_COMPLETION="{{ .chezmoi.homeDir }}/.local/share/zsh/site-functions/_zellij"
+  ZELLIJ_COMPLETION="{{ .chezmoi.homeDir }}/.local/share/zsh/site-functions/_zellij"
 
-    ## Add a custom completion function for session names
-    #  This creates a _zellij_sessions function that can be called by the main completion
-    _zellij_sessions() {
-        local -a sessions
-        sessions=(${(f)"$(zellij list-sessions --no-formatting 2>/dev/null | awk '{print $1}')"})
-        _describe 'sessions' sessions
-    }
+  ## Add a custom completion function for session names
+  #  This creates a _zellij_sessions function that can be called by the main completion
+  _zellij_sessions() {
+    local -a sessions
+    sessions=(${(f)"$(zellij list-sessions --no-formatting 2>/dev/null | awk '{print $1}')"})
+    _describe 'sessions' sessions
+  }
 
-    ## Create a wrapper completion function
-    _zellij_wrapper() {
-        ## Check if we're completing after 'attach' or 'a'
-        if (( CURRENT == 3 )) && [[ "${words[2]}" == (attach|a) ]]; then
-            _zellij_sessions
-        else
-            ## Call the original completion
-            _zellij "$@"
-        fi
-    }
+  ## Create a wrapper completion function
+  _zellij_wrapper() {
+    ## Check if we're completing after 'attach' or 'a'
+    if (( CURRENT == 3 )) && [[ "${words[2]}" == (attach|a) ]]; then
+      _zellij_sessions
+    else
+      ## Call the original completion
+      _zellij "$@"
+    fi
+  }
 
-    ## Register our wrapper after a short delay to ensure compinit has run
-    #  This replaces the default completion with our enhanced version
-    compdef _zellij_wrapper zellij
+  ## Register our wrapper after a short delay to ensure compinit has run
+  #  This replaces the default completion with our enhanced version
+  compdef _zellij_wrapper zellij
 fi
 
 ## Cargo
@@ -362,5 +366,5 @@ fi
 ###########
 
 if [[ -x "{{ .chezmoi.homeDir }}/Applications/Espanso.AppImage" ]]; then
-    alias espanso="{{ .chezmoi.homeDir }}/Applications/Espanso.AppImage"
+  alias espanso="{{ .chezmoi.homeDir }}/Applications/Espanso.AppImage"
 fi
