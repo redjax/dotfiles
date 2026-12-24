@@ -12,15 +12,24 @@ jobs:
   validate-templates:
     name: Validate Chezmoi templates
     runs-on: ubuntu-latest
+    ## Mise tools to install/enable in the pipeline
+    env:
+      MISE_ENABLE_TOOLS: chezmoi,shellcheck,shfmt
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - name: Install chezmoi
-        run: |
-          sh -c "$(curl -fsLS get.chezmoi.io)" -- -b "$HOME/.local/bin"
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Install zsh
+        run: sudo apt-get update && sudo apt-get install -y zsh
+
+      - name: Install tools from .mise.toml
+        uses: jdx/mise-action@v5
+
+      # - name: Install chezmoi
+      #   run: |
+      #     sh -c "$(curl -fsLS get.chezmoi.io)" -- -b "$HOME/.local/bin"
+      #     echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Validate templates
         run: ./scripts/quality/validate-templates.sh
