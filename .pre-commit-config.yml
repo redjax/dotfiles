@@ -1,0 +1,51 @@
+---
+minimum_prek_version: "0.6.2"
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+      - id: check-merge-conflict
+      - id: detect-private-key
+      - id: check-yaml
+      - id: check-json
+      - id: check-toml
+
+  - repo: local
+    hooks:
+      - id: kdlfmt
+        name: kdlfmt check
+        language: system
+        entry: mise exec -- kdlfmt check
+        files: \.kdl$
+
+      - id: yamllint
+        name: yamllint
+        language: system
+        entry: mise exec -- yamllint
+        types: [yaml]
+
+      - id: markdownlint
+        name: markdownlint
+        language: system
+        entry: mise exec -- markdownlint-cli2
+        types: [markdown]
+
+      - id: validate-scripts
+        name: validate shell scripts
+        language: system
+        entry: mise exec -- ./scripts/quality/validate-scripts.sh
+        files: ^(home/|scripts/|\.shellcheckrc$|\.editorconfig$)
+        pass_filenames: false
+
+      - id: validate-templates
+        name: validate chezmoi templates
+        language: system
+        entry: mise exec -- ./scripts/quality/validate-templates.sh
+        files: ^(home/|scripts/)
+        pass_filenames: false
+        stages: [pre-push]
