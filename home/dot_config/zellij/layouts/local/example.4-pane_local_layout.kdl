@@ -3,16 +3,13 @@
 //
 // Local layouts are not synchronized with the git repository, so they can be specific to the local machine.
 // For example, if you frequently open a set of panes for development in a specific directory, make it a layout!
-
 layout {
   // The top bar with session name
   pane size=1 borderless=true {
     plugin location="tab-bar"
   }
-
   // The content panes.
   // This example shows a 4-pane split, with 2 horizontal & 2 vertical
-
   // v-split 1
   pane split_direction="vertical" {
     pane {
@@ -26,7 +23,6 @@ layout {
       // Set the working directory for this pane
       cwd "~/.config/zellij"
     }
-
     pane {
       name "top-right"
       command "ping"
@@ -35,20 +31,17 @@ layout {
       start_suspended true
     }
   }
-
   // v-split2
   pane split_direction="vertical" {
     pane {
       name "bottom-left"
     }
-
     pane {
       name "bottom-right"
       // Open a file in the default editor
       edit "~/.config/zellij/config.kdl"
     }
   }
-
   // The bottom bar with commands
   pane size=1 borderless=true {
     plugin location="status-bar"
