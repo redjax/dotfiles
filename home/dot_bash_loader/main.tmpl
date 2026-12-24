@@ -18,9 +18,8 @@
 
 ## Check for and source OS alias overrides
 declare -a HOST_OS=( "ubuntu" "debian" "fedora" )
-for OS in "${HOST_OS[@]}"
-do
-  [ -f ~/.bash_aliases_$OS_override ] && . ~/.bash_aliases_$OS_override
+for OS in "${HOST_OS[@]}"; do
+  [ -f ~/".bash_aliases_${OS}_override" ] && . ~/".bash_aliases_${OS}_override"
 done
 
 ## Source bash_loader aliases
