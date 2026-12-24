@@ -41,7 +41,7 @@ SESSIONS="$(get_sessions || true)"
 echo "Existing zellij sessions:"
 printf '%s\n' "$SESSIONS"
 
-if printf '%s\n' "$SESSIONS" | grep -Fxq "$SESSION_NAME"; then
+if grep -Fxq "$SESSION_NAME" <<< "$SESSIONS"; then
   echo "Session $SESSION_NAME exists. Attaching..."
   exec zellij attach "$SESSION_NAME"
 else

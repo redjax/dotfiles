@@ -105,7 +105,7 @@ function install_ghostty_debian() {
   echo "Installing Ghostty on Debian/Ubuntu"
   sudo apt update
 
-  if apt-cache search ghostty | grep -q ghostty; then
+  if grep -q ghostty < <(apt-cache search ghostty); then
     sudo apt install -y ghostty
   else
     echo "Ghostty not found in apt repos."
