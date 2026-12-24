@@ -143,6 +143,9 @@ SAVEHIST=50000
 ## Treat path as a unique array (removes duplicate entries automatically)
 typeset -U path
 
+## Custom scripts (i.e. extract)
+path=("{{ .chezmoi.homeDir }}/.local/bin/custom" $path)
+
 ## Add user-controlled site-functions dir for zsh completions
 mkdir -p ~/.local/share/zsh/site-functions
 fpath=({{ .chezmoi.homeDir }}/.local/share/zsh/site-functions $fpath)
