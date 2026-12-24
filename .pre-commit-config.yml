@@ -1,6 +1,4 @@
 ---
-minimum_prek_version: "0.6.2"
-
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
@@ -18,41 +16,37 @@ repos:
 
   - repo: local
     hooks:
-      - id: kdlfmt
-        name: kdlfmt check
-        language: system
-        entry: mise exec -- kdlfmt check
-        files: \.kdl$
-
       - id: yamllint
         name: yamllint
         language: system
         entry: yamllint
         types: [yaml]
 
-      - id: markdownlint
-        name: markdownlint
+      - id: validate-markdown
+        name: validate markdown
         language: system
-        entry: markdownlint-cli2
+        entry: ./scripts/quality/validate-markdown.sh --fix
         types: [markdown]
+        pass_filenames: false
 
-      - id: kdlfmt
-        name: kdlfmt check
+      - id: validate-kdl
+        name: validate kdl
         language: system
-        entry: kdlfmt check
+        entry: ./scripts/quality/validate-kdl.sh --fix
         files: \.kdl$
+        pass_filenames: false
 
       - id: validate-scripts
         name: validate shell scripts
         language: system
-        entry: mise exec -- ./scripts/quality/validate-scripts.sh
+        entry: ./scripts/quality/validate-scripts.sh
         files: ^(home/|scripts/|\.shellcheckrc$|\.editorconfig$)
         pass_filenames: false
 
       - id: validate-templates
         name: validate chezmoi templates
         language: system
-        entry: mise exec -- ./scripts/quality/validate-templates.sh
+        entry: ./scripts/quality/validate-templates.sh
         files: ^(home/|scripts/)
         pass_filenames: false
         stages: [pre-push]
