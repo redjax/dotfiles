@@ -12,6 +12,12 @@ esac
 if [[ ":$PATH:" != "*/usr/local/bin" ]]; then
     export PATH="$PATH:/usr/local/bin"
 fi
+
+## Append custom bin dir to PATH
+if [[ ":$PATH:" != "{{ .chezmoi.homeDir }}/.local/bin/custom" ]]; then
+  export PATH="$PATH:{{.chezmoi.homeDir }}/.local/bin/custom"
+fi
+
 ## Set alias for xdg-open
 alias open="xdg-open"
 {{ end }}

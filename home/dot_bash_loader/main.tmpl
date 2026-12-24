@@ -33,7 +33,7 @@ done
 [ -f "{{ .chezmoi.homeDir }}/.bash_loader/software_inits" ] && . "{{ .chezmoi.homeDir }}/.bash_loader/software_inits"
 
 ## Source bash_loader functions
-[ -f "{{ .chezmoi.homeDir }}/.bash_loader/functions" ] && . "{{ .chezmoi.homeDir }}/.bash_loader/functions"
+# [ -f "{{ .chezmoi.homeDir }}/.bash_loader/functions" ] && . "{{ .chezmoi.homeDir }}/.bash_loader/functions"
 
 ## Source ~/.bashrc.local if it exists
 [ -f {{ .chezmoi.homeDir }}/.bashrc.local ] && . "{{ .chezmoi.homeDir }}/.bashrc.local"
