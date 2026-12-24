@@ -73,7 +73,7 @@ jobs:
           else
             EXIT_CODE=$?
             echo "⚠ Trufflehog found potential secrets (exit code: ${EXIT_CODE})"
-            
+
             # Show summary
             if [ -s /tmp/trufflehog-rendered.json ]; then
               echo ""

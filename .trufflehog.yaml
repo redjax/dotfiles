@@ -15,17 +15,17 @@ exclude:
     # Git internals
     - '\.git/'
     - '\.github/workflows/.*\.yml'
-    
+
     # Temporary and build files
     - '.*\.tar$'
     - '.*\.tar\.gz$'
     - '/tmp/.*'
-    
+
     # Documentation and examples that may contain test keys
     - '.*README\.md$'
     - '.*/examples/.*'
     - '.*/docs/.*'
-    
+
     # Ignore certain chezmoi template patterns that cause false positives
     - '.*\.tmpl$'  # Note: This will skip templates; remove if you want to scan them
 

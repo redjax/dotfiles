@@ -22,7 +22,7 @@ default:
   ## Create a password with:
   #    $> resticprofile generate --random-key $KEY_LENGTH > /path/to/main.key
   password-file: "{{ .chezmoi.homeDir }}/.restic/main.key"
-  
+
   ## Define backup retention policy
   #  https://creativeprojects.github.io/resticprofile/schedules/index.html
   forget:
@@ -125,4 +125,3 @@ system:
   tags:
     - system
     - privileged
-

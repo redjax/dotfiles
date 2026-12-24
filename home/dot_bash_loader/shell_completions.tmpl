@@ -178,7 +178,7 @@ if command -v zellij &>/dev/null; then
     if [[ "$prev" == "attach" ]] || [[ "$prev" == "a" ]]; then
       ## Get list of active sessions (without formatting/colors)
       local sessions=$(zellij list-sessions --no-formatting 2>/dev/null | awk '{print $1}')
-      
+
       if [[ -n "$sessions" ]]; then
         mapfile -t COMPREPLY < <(compgen -W "$sessions" -- "$cur")
       else
