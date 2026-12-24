@@ -44,7 +44,7 @@ run_segment() {
 			weather=$(__read_file_content "$cache_weather_file")
 		fi
 	fi
-	
+
 	# Fetch from provider if empty
 	# If a new provider is implemented, please set the $weather variable!
 	if [ -z "$weather" ]; then
@@ -275,7 +275,7 @@ get_auto_location() {
         echo "Warning: Using stale location data (failed to refresh)" >&2
         IFS=' ' read -ra lat_lon_arr <<< "$(__read_file_content "$cache_location_file")"
         TMUX_POWERLINE_SEG_WEATHER_LAT=${lat_lon_arr[0]}
-        TMUX_POWERLINE_SEG_WEATHER_LON=${lat_lon_arr[1]}        
+        TMUX_POWERLINE_SEG_WEATHER_LON=${lat_lon_arr[1]}
         if [[ -n "$TMUX_POWERLINE_SEG_WEATHER_LAT" && -n "$TMUX_POWERLINE_SEG_WEATHER_LON" ]]; then
             return 0
         fi

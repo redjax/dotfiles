@@ -1,0 +1,53 @@
+---
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+      - id: end-of-file-fixer
+        exclude: \.json$
+      - id: mixed-line-ending
+      - id: check-merge-conflict
+      - id: detect-private-key
+      - id: check-yaml
+      - id: check-json
+        exclude: ^home/dot_config/vicinae/settings\.json$
+      - id: check-toml
+
+  - repo: local
+    hooks:
+      - id: yamllint
+        name: yamllint
+        language: system
+        entry: yamllint
+        types: [yaml]
+
+      - id: validate-markdown
+        name: validate markdown
+        language: system
+        entry: ./scripts/quality/validate-markdown.sh --fix
+        types: [markdown]
+        pass_filenames: false
+
+      - id: validate-kdl
+        name: validate kdl
+        language: system
+        entry: ./scripts/quality/validate-kdl.sh --fix
+        files: \.kdl$
+        pass_filenames: false
+
+      - id: validate-scripts
+        name: validate shell scripts
+        language: system
+        entry: ./scripts/quality/validate-scripts.sh
+        files: ^(home/|scripts/|\.shellcheckrc$|\.editorconfig$)
+        pass_filenames: false
+
+      - id: validate-templates
+        name: validate chezmoi templates
+        language: system
+        entry: ./scripts/quality/validate-templates.sh
+        files: ^(home/|scripts/)
+        pass_filenames: false
+        stages: [pre-push]

@@ -86,10 +86,10 @@ jobs:
             echo "================================"
             echo "Scanning rendered chezmoi templates..."
             echo "================================"
-            
+
             ## Always generate SARIF report first (with exit-code=0 to not fail)
             gitleaks detect --source=/tmp/chezmoi-rendered --config="${GITHUB_WORKSPACE}/.gitleaks.toml" --no-git --report-path=gitleaks-rendered-report.sarif --report-format=sarif --exit-code=0 || true
-            
+
             ## Also generate JSON report and check for leaks
             if ! gitleaks detect --source=/tmp/chezmoi-rendered --config="${GITHUB_WORKSPACE}/.gitleaks.toml" --verbose --no-git --report-path=gitleaks-rendered-report.json --report-format=json; then
               echo "Secrets found in rendered templates"

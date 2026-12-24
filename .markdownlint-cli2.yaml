@@ -1,0 +1,17 @@
+---
+## Rule reference: https://github.com/DavidAnson/markdownlint/blob/main/doc/Rules.md
+config:
+  default: true
+  line-length: false # MD013: long lines are fine in READMEs
+  no-duplicate-heading:
+    siblings_only: true # allow repeated headings under different parents
+  no-inline-html: false # MD033: allow <details>, <kbd>, etc.
+
+gitignore: true # skip anything in .gitignore
+
+ignores:
+  - "node_modules/**"
+  - "output/**"
+  - ".venv/**"
+
+noProgress: true

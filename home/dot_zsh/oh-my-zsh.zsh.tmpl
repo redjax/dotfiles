@@ -20,7 +20,7 @@ ZSH_THEME=""
 #  Only themes in this list will be selected when using random mode
 ZSH_THEME_RANDOM_CANDIDATES=(
   "xiong-chiamiov-plus"
-  "agnoster" 
+  "agnoster"
   "bira"
   "mortalscumbag"
   "ys"
@@ -36,13 +36,13 @@ ZSH_THEME_RANDOM_CANDIDATES=(
 _validate_theme() {
   local theme_name="$1"
   [[ -z "$theme_name" ]] && return 1
-  
+
   # Check built-in themes directory
   [[ -f "$ZSH/themes/${theme_name}.zsh-theme" ]] && return 0
-  
+
   # Check custom themes directory
   [[ -f "$ZSH/custom/themes/${theme_name}.zsh-theme" ]] && return 0
-  
+
   return 1
 }
 
@@ -57,7 +57,7 @@ if [[ "$ZSH_THEME" == "random" ]]; then
       echo "⚠ Warning: Random theme candidate '${candidate}' not found, skipping."
     fi
   done
-  
+
   # If no valid candidates, fall back to default
   if [[ ${#VALID_CANDIDATES[@]} -eq 0 ]]; then
     echo "⚠ Warning: No valid random theme candidates found. Using fallback '${DEFAULT_ZSH_THEME}'."
@@ -67,7 +67,7 @@ if [[ "$ZSH_THEME" == "random" ]]; then
     ZSH_THEME_RANDOM_CANDIDATES=("${VALID_CANDIDATES[@]}")
     ZSH_THEME="random"
   fi
-  
+
   unset VALID_CANDIDATES candidate
 
 ## Validate specific theme

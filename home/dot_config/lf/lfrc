@@ -186,4 +186,3 @@ cmd zip ${{
     zip -r "$dir.zip" "$dir"
     rm -rf "$dir"
 }}
-

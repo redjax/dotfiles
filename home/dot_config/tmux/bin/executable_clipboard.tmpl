@@ -12,7 +12,7 @@ mode="$1"
 ## Copy to local clipboard over SSH using OSC 52
 copy_to_osc52() {
   data=$(cat)
-  
+
   ## Encode to base64 and send OSC 52 escape sequence
   printf "%s" "$data" | base64 | tr -d '\n' \
     | awk '{printf "\033]52;c;%s\a", $0}'

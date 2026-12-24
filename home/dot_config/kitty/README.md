@@ -21,4 +21,3 @@ The easiest way to fix this is to install the `kitty-terminfo` package on the re
 ```shell
 kitty +kitten ssh user@remotehost
 ```
-
