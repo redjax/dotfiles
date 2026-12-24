@@ -27,14 +27,20 @@ repos:
       - id: yamllint
         name: yamllint
         language: system
-        entry: mise exec -- yamllint
+        entry: yamllint
         types: [yaml]
 
       - id: markdownlint
         name: markdownlint
         language: system
-        entry: mise exec -- markdownlint-cli2
+        entry: markdownlint-cli2
         types: [markdown]
+
+      - id: kdlfmt
+        name: kdlfmt check
+        language: system
+        entry: kdlfmt check
+        files: \.kdl$
 
       - id: validate-scripts
         name: validate shell scripts
