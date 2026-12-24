@@ -2,20 +2,22 @@
 if [ -n "$BASH_VERSION" ]; then
   # include .bashrc if it exists
   if [ -f "{{ .chezmoi.homeDir }}/.bashrc" ]; then
-	. "{{ .chezmoi.homeDir }}/.bashrc"
+  . "{{ .chezmoi.homeDir }}/.bashrc"
   fi
 fi
 
 ## set PATH so it includes user's private bin if it exists
 if [ -d "{{ .chezmoi.homeDir }}/bin" ] ; then
-  if [[ ":$PATH:" != "*{{ .chezmoi.homeDir }}/bin" ]]; then
-    export PATH="{{ .chezmoi.homeDir }}/bin:$PATH"
-  fi
+  case ":$PATH:" in
+    *":{{ .chezmoi.homeDir }}/bin:"*) ;;
+    *) export PATH="{{ .chezmoi.homeDir }}/bin:$PATH" ;;
+  esac
 fi
 
 ## set PATH so it includes user's private bin if it exists
 if [ -d "{{ .chezmoi.homeDir }}/.local/bin" ] ; then
-  if [[ ":$PATH:" != "*{{ .chezmoi.homeDir }}/.local/bin" ]]; then
-    PATH="{{ .chezmoi.homeDir }}/.local/bin:$PATH"
-  fi
+  case ":$PATH:" in
+    *":{{ .chezmoi.homeDir }}/.local/bin:"*) ;;
+    *) export PATH="{{ .chezmoi.homeDir }}/.local/bin:$PATH" ;;
+  esac
 fi
