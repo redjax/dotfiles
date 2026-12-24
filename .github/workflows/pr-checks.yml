@@ -16,12 +16,22 @@ jobs:
     name: Validate scripts
     uses: ./.github/workflows/validate-scripts.yml
 
+  validate-markdown:
+    name: Validate markdown
+    uses: ./.github/workflows/validate-markdown.yml
+
+  validate-kdl:
+    name: Validate KDL
+    uses: ./.github/workflows/validate-kdl.yml
+
   renovate-gate:
     name: Renovate Gate
     runs-on: ubuntu-latest
     needs:
       - validate-templates
       - validate-scripts
+      - validate-markdown
+      - validate-kdl
 
     steps:
       - name: Renovate gate
