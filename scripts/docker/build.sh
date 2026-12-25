@@ -9,7 +9,9 @@ ORIGINAL_PATH="${PWD}"
 
 GITHUB_USERNAME="${GITHUB_USERNAME:-}"
 HOST_USER="${HOST_USER:-}"
-IMG_VER_TAG="${IMG_VER_TAG:-24.04}"
+
+## (optional) Oerride the Ubuntu tag set in the Dockerfile when provided
+IMG_VER_TAG="${IMG_VER_TAG:-}"
 
 function cleanup() {
   cd "${ORIGINAL_PATH}"
@@ -21,13 +23,13 @@ if [[ -z "${GITHUB_USERNAME}" ]]; then
   while true; do
     read -r -p "Github username: " gh_user
 
-    if [[ -z "${gh_user}" ]]; then
-      echo "Please enter a Github username"
-      echo ""
+    if [[ -n "${gh_user}" ]]; then
+      GITHUB_USERNAME="${gh_user}"
+      break
     fi
 
-    GITHUB_USERNAME="${gh_user}"
-    break
+    echo "Please enter a Github username"
+    echo ""
   done
 fi
 
@@ -37,13 +39,13 @@ if [[ -z "${HOST_USER}" ]]; then
   while true; do
     read -r -p "Linux user (for Chezmoi dotfile render): " hst_user
 
-    if [[ -z "${hst_user}" ]]; then
-      echo "Please enter a Linux user"
-      echo ""
+    if [[ -n "${hst_user}" ]]; then
+      HOST_USER="${hst_user}"
+      break
     fi
 
-    HOST_USER="${hst_user}"
-    break
+    echo "Please enter a Linux user"
+    echo ""
   done
 fi
 
@@ -52,15 +54,20 @@ if ! command -v docker &> /dev/null; then
   exit 1
 fi
 
-cd "${CONTAINERS_DIR}/render"
 trap cleanup EXIT
+cd "${CONTAINERS_DIR}/render"
 
-docker build \
-  --build-arg GITHUB_USERNAME="$GITHUB_USERNAME" \
-  --build-arg HOST_USER="$HOST_USER" \
-  --build-arg HOST_UID="$(id -u)" \
-  --build-arg HOST_GID="$(id -g)" \
-  --build-arg IMG_VER_TAG="$IMG_VER_TAG" \
-  -t chezmoi-render .
+build_args=(
+  --build-arg GITHUB_USERNAME="$GITHUB_USERNAME"
+  --build-arg HOST_USER="$HOST_USER"
+  --build-arg HOST_UID="$(id -u)"
+  --build-arg HOST_GID="$(id -g)"
+)
+
+if [[ -n "${IMG_VER_TAG}" ]]; then
+  build_args+=(--build-arg IMG_VER_TAG="$IMG_VER_TAG")
+fi
+
+docker build "${build_args[@]}" -t chezmoi-render .
 
 echo "Built chezmoi-render image"
