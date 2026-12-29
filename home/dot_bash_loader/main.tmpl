@@ -17,7 +17,7 @@
 #############
 
 ## Check for and source OS alias overrides
-declare -a HOST_OS=( "ubuntu" "debian" "fedora" )
+declare -a HOST_OS=( "ubuntu" "debian" "fedora" "macos" )
 for OS in "${HOST_OS[@]}"; do
   [ -f ~/".bash_aliases_${OS}_override" ] && . ~/".bash_aliases_${OS}_override"
 done
@@ -44,4 +44,20 @@ done
 
 ## KEEP THIS AT THE BOTTOM!
 #  Remove duplicate entries in $PATH, preserving order
-export PATH=$(echo "$PATH" | tr ':' '\n' | awk '!seen[$0]++' | paste -sd:)
+_dedupe_path() {
+  local IFS=:
+  local p out=""
+  # shellcheck disable=SC2086
+  for p in $PATH; do
+    case ":$out:" in
+      *":$p:"*) ;;
+      *) out="${out:+$out:}$p" ;;
+    esac
+  done
+  PATH="$out"
+  export PATH
+}
+
+_dedupe_path
+
+unset -f _dedupe_path

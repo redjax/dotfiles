@@ -372,11 +372,9 @@ if command -v jj &>/dev/null; then
   source <(jj util completion zsh)
 fi
 
-{{ if .isLinux -}}
-############################
-# Espanso (Linux AppImage) #
-############################
+## Espanso
 if [[ -x "{{ .chezmoi.homeDir }}/Applications/Espanso.AppImage" ]]; then
   alias espanso="{{ .chezmoi.homeDir }}/Applications/Espanso.AppImage"
+elif (( ! $+commands[espanso] )) && [[ -x /Applications/Espanso.app/Contents/MacOS/espanso ]]; then
+  alias espanso="/Applications/Espanso.app/Contents/MacOS/espanso"
 fi
-{{- end }}
