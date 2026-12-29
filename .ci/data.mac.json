@@ -1,6 +1,5 @@
 {
     "isMac": true,
     "isLinux": false,
-    "isWindows": false,
     "isWSL": false
 }
