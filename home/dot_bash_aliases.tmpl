@@ -1,5 +1,5 @@
 ## Reload your shell
-alias reload="exec $SHELL"
+alias reload='"exec "$SHELL"'
 
 ## Automatically create child paths with mkdir
 alias mkdir='mkdir -pv'
@@ -32,7 +32,7 @@ fi
 ## Tmux
 # alias tmux="TERM=screen-256color-bce tmux"
 alias tmuxls='tmux ls'
-alias tmuxa='tmux a -t $1'
+alias tmuxa='tmux a -t'
 
 ## Neovim/nvim
 alias nvimi="nvim --headless '+Lazy sync +qa'"
