@@ -10,8 +10,18 @@ permissions:
 
 jobs:
   validate-templates:
-    name: Validate Chezmoi templates
-    runs-on: ubuntu-latest
+    name: Validate Chezmoi templates (${{ matrix.profile }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: linux
+            os: ubuntu-latest
+          - profile: wsl
+            os: ubuntu-latest
+          - profile: mac
+            os: macos-latest
     ## Mise tools to install/enable in the pipeline
     env:
       MISE_ENABLE_TOOLS: chezmoi,shellcheck,shfmt
@@ -20,16 +30,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - name: Install zsh
-        run: sudo apt-get update && sudo apt-get install -y zsh
+      - name: Install zsh and jq (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y zsh jq
 
       - name: Install tools from .mise.toml
         uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5
 
-      # - name: Install chezmoi
-      #   run: |
-      #     sh -c "$(curl -fsLS get.chezmoi.io)" -- -b "$HOME/.local/bin"
-      #     echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-
-      - name: Validate templates
-        run: ./scripts/quality/validate-templates.sh
+      - name: Validate templates (${{ matrix.profile }})
+        run: ./scripts/quality/validate-templates.sh "${{ matrix.profile }}"
