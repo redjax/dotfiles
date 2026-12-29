@@ -80,7 +80,7 @@ bindkey -e
   for dir in "${dirs[@]}"; do
     mkdir -p "$dir"
     chmod 755 "$dir"
-    chown jack:jack "$dir" 2>/dev/null || true
+    chown "$USER" "$dir" 2>/dev/null || true
   done
 }
 
@@ -212,6 +212,11 @@ fi
 ## Completion system styling
 zstyle ':completion:*' menu select                              # Visual menu for completion
 zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'      # Case-insensitive completion
+{{ if .isMac -}}
+## macOS has no LS_COLORS. Use GNU dircolors (brew install coreutils) if present.
+export CLICOLOR=1
+(( $+commands[gdircolors] )) && eval "$(gdircolors -b)"
+{{ end -}}
 zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"        # Colored completion (uses LS_COLORS)
 zstyle ':completion:*' group-name ''                            # Group completions by category
 zstyle ':completion:*:descriptions' format '%B%d%b'            # Bold category descriptions
@@ -222,8 +227,11 @@ zstyle ':completion:*' rehash true                              # Auto-find new 
 zstyle ':completion:*' accept-exact '*(N)'                      # Speed up by accepting exact matches
 zstyle ':completion:*' use-cache on                             # Use completion cache
 zstyle ':completion:*' cache-path ~/.zsh/cache                  # Cache location
-zstyle ':completion:*:*:kill:*:processes' list-colors '=(#b) #([0-9]#)*=0=01;31'  # Colored kill completion
-zstyle ':completion:*:kill:*' command 'ps -u $USER -o pid,%cpu,tty,cputime,cmd'   # Better kill menu
+{{- if .isMac }}
+zstyle ':completion:*:kill:*' command 'ps -u $USER -o pid,%cpu,tty,cputime,comm'   # Better kill menu
+{{- else }}
+zstyle ':completion:*:kill:*' command 'ps -u $USER -o pid,%cpu,tty,cputime,cmd'    # Better kill menu
+{{- end }}
 
 ## Enable Bash completions in Zsh
 autoload -U +X bashcompinit

@@ -98,11 +98,15 @@ plugins=(
   sudo                   # Press ESC twice to add/remove sudo
   colored-man-pages      # Colorized man pages
   history                # History aliases (h, hs, hsi)
-  command-not-found      # Suggests package to install for unknown commands
   copybuffer             # CTRL+O copies current command line to clipboard
+{{- if .isMac }}
+  macos                  # macOS helpers (ofd, cdf, etc.)
+{{- else }}
+  command-not-found      # Suggests package to install for unknown commands
+{{- end }}
 )
 
-if command -v direnv >&/dev/null; then
+if command -v direnv &>/dev/null; then
   plugins+=(direnv)
 fi
 

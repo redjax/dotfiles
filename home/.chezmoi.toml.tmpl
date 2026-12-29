@@ -8,6 +8,19 @@
 {{- $gitEmail = promptStringOnce . "git.user.email" "Git email" -}}
 {{- end -}}
 
+{{- /* OS flags. .chezmoi.kernel only exists on Linux, so guard it. */ -}}
+{{- $isMac := eq .chezmoi.os "darwin" -}}
+{{- $isLinux := eq .chezmoi.os "linux" -}}
+{{- $isWSL := false -}}
+{{- if $isLinux -}}
+{{-   $isWSL = (.chezmoi.kernel.osrelease | lower | contains "microsoft") -}}
+{{- end -}}
+
+[data]
+  isMac = {{ $isMac }}
+  isLinux = {{ $isLinux }}
+  isWSL = {{ $isWSL }}
+
 [data.git]
   configure = {{ $configureGit }}
 
