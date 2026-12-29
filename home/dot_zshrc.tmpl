@@ -402,7 +402,27 @@ bindkey '^[[D' backward-char            # Left arrow
 bindkey '^[[C' forward-char             # Right arrow
 bindkey '^[OD' backward-char            # Left arrow (application mode)
 bindkey '^[OC' forward-char             # Right arrow (application mode)
+{{ if .isMac -}}
+## macOS-only keybindings
+#  Terminals on macOS disagree about what Option+Arrow, Home and End send.
+#  Binding every known variant is harmless: unused sequences never fire.
+#  Check what your terminal sends with: Ctrl+V, then press the key.
 
+## Option+Left / Option+Right: move by word
+bindkey '^[b' backward-word             # Terminal.app default (Esc b)
+bindkey '^[f' forward-word              # Terminal.app default (Esc f)
+bindkey '^[[1;3D' backward-word         # iTerm2, Ghostty, kitty, WezTerm
+bindkey '^[[1;3C' forward-word
+bindkey '^[^[[D' backward-word          # Terminal.app variant
+bindkey '^[^[[C' forward-word
+
+## Option+Delete: delete the next word (Option+Backspace is bound in the shared block)
+bindkey '^[[3;3~' kill-word
+
+## Home / End in application-cursor mode
+bindkey '^[OH' beginning-of-line
+bindkey '^[OF' end-of-line
+{{- end }}
 #################
 # Local Configs #
 #################
