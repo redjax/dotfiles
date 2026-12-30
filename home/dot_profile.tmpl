@@ -1,11 +1,14 @@
-## if running bash
-if [ -n "$BASH_VERSION" ]; then
-  # include .bashrc if it exists
-  if [ -f "{{ .chezmoi.homeDir }}/.bashrc" ]; then
-  . "{{ .chezmoi.homeDir }}/.bashrc"
+{{ if .isMac -}}
+## Homebrew (macOS)
+for brew_bin in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+  if [ -x "$brew_bin" ]; then
+    eval "$("$brew_bin" shellenv)"
+    break
   fi
-fi
+done
+unset brew_bin
 
+{{ end -}}
 ## set PATH so it includes user's private bin if it exists
 if [ -d "{{ .chezmoi.homeDir }}/bin" ] ; then
   case ":$PATH:" in
@@ -14,10 +17,17 @@ if [ -d "{{ .chezmoi.homeDir }}/bin" ] ; then
   esac
 fi
 
-## set PATH so it includes user's private bin if it exists
+## set PATH so it includes ~/.local/bin if it exists
 if [ -d "{{ .chezmoi.homeDir }}/.local/bin" ] ; then
   case ":$PATH:" in
     *":{{ .chezmoi.homeDir }}/.local/bin:"*) ;;
     *) export PATH="{{ .chezmoi.homeDir }}/.local/bin:$PATH" ;;
   esac
+fi
+
+## if running bash, include .bashrc (after PATH is set, so tools in ~/bin are found)
+if [ -n "$BASH_VERSION" ]; then
+  if [ -f "{{ .chezmoi.homeDir }}/.bashrc" ]; then
+    . "{{ .chezmoi.homeDir }}/.bashrc"
+  fi
 fi

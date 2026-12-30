@@ -3,6 +3,10 @@
 
 show_startup_tips false
 
+{{ if eq .chezmoi.os "darwin" -}}
+// macOS clipboard integration
+copy_command "pbcopy"
+{{- end }}
 // ------
 // Theme
 // ------

@@ -105,6 +105,16 @@ source_completion() {
 
 ## --------------------------------------------------------------------------------------------
 
+{{ if .isLinux -}}
+########################
+# Linuxbrew (Linux/WSL) #
+########################
+#  On macOS, Homebrew is set up in ~/.zprofile and ~/.zshenv instead.
+if [[ -x "/home/linuxbrew/.linuxbrew/bin/brew" ]]; then
+  eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+fi
+
+{{ end -}}
 ###########
 # Chezmoi #
 ###########
@@ -120,7 +130,7 @@ fi
 # Direnv #
 ##########
 
-if command -v direnv >&/dev/null; then
+if command -v direnv &>/dev/null; then
   eval "$(direnv hook zsh)"
 fi
 
@@ -143,6 +153,14 @@ if [[ -d "{{ .chezmoi.homeDir }}/.nvm" ]]; then
 elif [[ -d "{{ .chezmoi.homeDir }}/.config/nvm" ]]; then
   export NVM_DIR="{{ .chezmoi.homeDir }}/.config/nvm"
   source_if_exists "$NVM_DIR/nvm.sh"
+{{- if .isMac }}
+elif [[ -n "$HOMEBREW_PREFIX" && -s "$HOMEBREW_PREFIX/opt/nvm/nvm.sh" ]]; then
+  ## brew install nvm
+  export NVM_DIR="{{ .chezmoi.homeDir }}/.nvm"
+  mkdir -p "$NVM_DIR"
+  source_if_exists "$HOMEBREW_PREFIX/opt/nvm/nvm.sh"
+  source_if_exists "$HOMEBREW_PREFIX/opt/nvm/etc/bash_completion.d/nvm"
+{{- end }}
 fi
 
 ####################
@@ -175,21 +193,14 @@ if command -v uv &>/dev/null; then
   source_completion "$UVX_COMPLETION"
 fi
 
-########################
-# Homebrew / Linuxbrew #
-########################
-if [[ -x "/home/linuxbrew/.linuxbrew/bin/brew" ]]; then
-  eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-
-  ## Disable telemetry
-  export HOMEBREW_NO_ANALYTICS=1
-fi
-
 ###############
 # Go Language #
 ###############
 path_add "/usr/local/go/bin"
+path_add "{{ .chezmoi.homeDir }}/go/bin"
+{{- if .isLinux }}
 path_add "/opt/gobins"
+{{- end }}
 
 #################
 # Intelli-shell #
@@ -361,10 +372,9 @@ if command -v jj &>/dev/null; then
   source <(jj util completion zsh)
 fi
 
-###########
-# Espanso #
-###########
-
+## Espanso
 if [[ -x "{{ .chezmoi.homeDir }}/Applications/Espanso.AppImage" ]]; then
   alias espanso="{{ .chezmoi.homeDir }}/Applications/Espanso.AppImage"
+elif (( ! $+commands[espanso] )) && [[ -x /Applications/Espanso.app/Contents/MacOS/espanso ]]; then
+  alias espanso="/Applications/Espanso.app/Contents/MacOS/espanso"
 fi

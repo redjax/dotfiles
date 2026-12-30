@@ -1,3 +1,27 @@
+typeset -U path fpath
+
+## Disable Homebrew analytics on all devices
+export HOMEBREW_NO_ANALYTICS=1
+
+{{ if .isMac -}}
+######################################
+# Homebrew (macOS, non-login shells) #
+######################################
+
+for _brew_prefix in /opt/homebrew /usr/local; do
+  if [[ -x "$_brew_prefix/bin/brew" ]]; then
+    export HOMEBREW_PREFIX="$_brew_prefix"
+
+    path=("$_brew_prefix/bin" "$_brew_prefix/sbin" $path)
+    fpath=("$_brew_prefix/share/zsh/site-functions" $fpath)
+    break
+  fi
+done
+
+unset _brew_prefix
+
+{{ end -}}
+
 #################
 # Tool binaries #
 #################

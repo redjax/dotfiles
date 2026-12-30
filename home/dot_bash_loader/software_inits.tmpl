@@ -25,34 +25,43 @@ elif [[ -d "{{ .chezmoi.homeDir }}/.config/nvm" ]]; then
 
   ## This loads nvm bash_completion
   # [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  ## This loads nvm bash_>
+{{- if .isMac }}
+elif [[ -n "${HOMEBREW_PREFIX:-}" && -s "$HOMEBREW_PREFIX/opt/nvm/nvm.sh" ]]; then
+  export NVM_DIR="{{ .chezmoi.homeDir }}/.nvm"
+  mkdir -p "$NVM_DIR"
+  . "$HOMEBREW_PREFIX/opt/nvm/nvm.sh"
+{{- end }}
 fi
 
 ## Enable x-cmd if it's installed
 [ ! -f "{{ .chezmoi.homeDir }}/.x-cmd.root/X" ] || . "{{ .chezmoi.homeDir }}/.x-cmd.root/X"
 
-## Homebrew / Linuxbrew
+## Homebrew
+export HOMEBREW_NO_ANALYTICS=1
+
+{{ if .isLinux -}}
+## Linuxbrew
 if [[ -x "/home/linuxbrew/.linuxbrew/bin/brew" ]]; then
   eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-
-  ## Add ~/Applications dir to PATH
-  export PATH="${PATH}:{{ .chezmoi.homeDir }}/Applications"
-
-  ## Disable Homebrew analytics
-  export HOMEBREW_NO_ANALYTICS=1
 fi
 
+## Add ~/Applications dir to PATH (Espanso AppImage, etc.)
+export PATH="${PATH}:{{ .chezmoi.homeDir }}/Applications"
+{{ end -}}
 ## Go
 
 ## GOPATH for your user
 export GOPATH="{{ .chezmoi.homeDir }}/go"
 
 ## Set GOROOT
+#  For the official tarball install only; Homebrew/mise Go finds its own root
 if [ -d "/usr/local/go" ]; then
   export GOROOT="/usr/local/go"
+  export PATH="$GOROOT/bin:$PATH"
 fi
 
 ## Add Go binaries to PATH
-export PATH="$GOROOT/bin:$GOPATH/bin:$PATH"
+export PATH="$GOPATH/bin:$PATH"
 
 ## Disable Go toolchain auto-downloads
 export GOTOOLCHAIN=local
@@ -111,11 +120,7 @@ fi
 
 ## Mise
 if command -v mise &>/dev/null; then
-  if [[ -x /usr/local/bin/mise ]]; then
-    eval "$(/usr/local/bin/mise activate bash)"
-  else
-    eval "$(~/.local/bin/mise activate bash)"
-  fi
+  eval "$(mise activate bash)"
 fi
 
 ## IntelliShell
@@ -158,7 +163,7 @@ fi
 
 ## Kubectl
 if command -v kubectl &>/dev/null; then
-  source <(kubectl completion bash)
+  eval "$(kubectl completion bash)"
 fi
 
 ## K0s
@@ -173,6 +178,7 @@ if command -v k0s &>/dev/null; then
   source "$K0S_BASH_COMPLETION"
 fi
 
+{{- if .isLinux }}
 ## Flyline
 if [[ -f "{{ .chezmoi.homeDir }}/.local/lib/libflyline.so" ]]; then
   if enable -f "{{ .chezmoi.homeDir }}/.local/lib/libflyline.so" flyline 2>/dev/null; then
@@ -180,13 +186,17 @@ if [[ -f "{{ .chezmoi.homeDir }}/.local/lib/libflyline.so" ]]; then
     :
   fi
 fi
-
+{{- end }}
 ###########
 # Espanso #
 ###########
 
+## Espanso
 if [[ -x "{{ .chezmoi.homeDir }}/Applications/Espanso.AppImage" ]]; then
   alias espanso="{{ .chezmoi.homeDir }}/Applications/Espanso.AppImage"
+elif ! command -v espanso >/dev/null 2>&1 \
+  && [[ -x /Applications/Espanso.app/Contents/MacOS/espanso ]]; then
+  alias espanso="/Applications/Espanso.app/Contents/MacOS/espanso"
 fi
 
 ##########

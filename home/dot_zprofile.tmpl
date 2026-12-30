@@ -1,0 +1,11 @@
+{{ if .isMac -}}
+## Full Homebrew environment (HOMEBREW_PREFIX, PATH, MANPATH, FPATH).
+#  Runs after /etc/zprofile's path_helper, so brew stays ahead of system paths.
+for brew_bin in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+  if [[ -x "$brew_bin" ]]; then
+    eval "$("$brew_bin" shellenv)"
+    break
+  fi
+done
+unset brew_bin
+{{- end }}

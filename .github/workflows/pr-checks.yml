@@ -32,6 +32,8 @@ jobs:
             templates:
               - *common
               - 'home/**'
+              - '.ci/**'
+              - '.shellcheckrc'
               - 'scripts/quality/validate-templates.sh'
               - '.github/workflows/validate-templates.yml'
             scripts:
@@ -86,7 +88,7 @@ jobs:
       - validate-scripts
       - validate-markdown
       - validate-kdl
-    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') }}
+    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
 
     steps:
       - name: Renovate gate

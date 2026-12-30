@@ -4,18 +4,14 @@ case $- in
       *) return;;
 esac
 
-
 ## Exit if not running bash
 [ -z "$BASH_VERSION" ] && return
 
-
-{{ if eq .chezmoi.os "linux" -}}
-## Append user's bin dir to PATH
+## Append /usr/local/bin to PATH
 case ":$PATH:" in
   *":/usr/local/bin:"*) ;;
   *) export PATH="$PATH:/usr/local/bin" ;;
 esac
-
 
 ## Append custom bin dir to PATH
 case ":$PATH:" in
@@ -23,10 +19,15 @@ case ":$PATH:" in
   *) export PATH="$PATH:{{ .chezmoi.homeDir }}/.local/bin/custom" ;;
 esac
 
+{{ if .isLinux -}}
+## open: wslview on WSL, xdg-open on Linux (macOS has a native `open`)
+if command -v wslview >/dev/null 2>&1; then
+  alias open="wslview"
+elif command -v xdg-open >/dev/null 2>&1; then
+  alias open="xdg-open"
+fi
 
-## Set alias for xdg-open
-alias open="xdg-open"
-{{ end }}
+{{ end -}}
 ## History settings
 # Ignore duplicates and leading spaces
 HISTCONTROL=ignoreboth
@@ -39,14 +40,11 @@ HISTTIMEFORMAT="%F %T "
 # Append to the history file, don't overwrite it
 shopt -s histappend
 
-
 ## Make less more friendly for non-text input files, see lesspipe(1)
 [ -x /usr/bin/lesspipe ] && eval "$(SHELL=/bin/sh lesspipe)"
 
-
 ## Update window size after each command.
 shopt -s checkwinsize
-
 
 ## Generic chroot/container detection
 if [ -z "${debian_chroot:-}" ] && [ -r /etc/debian_chroot ]; then
@@ -57,18 +55,15 @@ elif grep -q container= /proc/1/environ 2>/dev/null; then
     debian_chroot="container"
 fi
 
-
 ## Fancy prompt with color support
 case "$TERM" in
     xterm-color|*-256color*|xterm-kitty) color_prompt=yes;;
 esac
 
-
-# uncomment for a colored prompt, if the terminal has the capability; turned
-# off by default to not distract the user: the focus in a terminal window
-# should be on the output of commands, not on the prompt
+## uncomment for a colored prompt, if the terminal has the capability; turned
+#  off by default to not distract the user: the focus in a terminal window
+#  should be on the output of commands, not on the prompt
 #force_color_prompt=yes
-
 
 if [ -n "$force_color_prompt" ]; then
     if [ -x /usr/bin/tput ] && tput setaf 1 >&/dev/null; then
@@ -81,14 +76,12 @@ if [ -n "$force_color_prompt" ]; then
     fi
 fi
 
-
 if [ "$color_prompt" = yes ]; then
     PS1='${debian_chroot:+($debian_chroot)}\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\$ '
 else
     PS1='${debian_chroot:+($debian_chroot)}\u@\h:\w\$ '
 fi
 unset color_prompt force_color_prompt
-
 
 ## If this is an xterm set the title to user@host:dir
 case "$TERM" in
@@ -99,74 +92,75 @@ xterm*|rxvt*)
     ;;
 esac
 
-
-## Enable color support of ls and also add handy aliases
+## Color support for ls (the ls/grep aliases themselves live in ~/.bash_aliases)
+{{ if .isMac -}}
+##  macOS has no dircolors; use GNU dircolors from coreutils if installed.
+export CLICOLOR=1
+if command -v gdircolors >/dev/null 2>&1; then
+    if test -r ~/.dircolors; then
+      eval "$(gdircolors -b ~/.dircolors)"
+    else
+      eval "$(gdircolors -b)"
+    fi
+fi
+{{- else -}}
 if [ -x /usr/bin/dircolors ]; then
     if test -r ~/.dircolors; then
       eval "$(dircolors -b ~/.dircolors)"
     else
       eval "$(dircolors -b)"
     fi
-
-
-    alias ls='ls --color=auto'
-    #alias dir='dir --color=auto'
-    #alias vdir='vdir --color=auto'
-
-
-    alias grep='grep --color=auto'
-    alias fgrep='fgrep --color=auto'
-    alias egrep='egrep --color=auto'
 fi
-
+{{- end }}
 
 # Add an "alert" alias for long running commands.  Use like so:
 #   sleep 10; alert
+{{ if .isMac -}}
+alias alert='osascript -e "display notification \"Command finished\" with title \"Terminal\""'
+{{- else -}}
 alias alert='notify-send --urgency=low -i "$([ $? = 0 ] && echo terminal || echo error)" "$(history|tail -n1|sed -e '\''s/^\s*[0-9]\+\s*//;s/[;&|]\s*alert$//'\'')"'
+{{- end }}
 
-
-## Enable programmable completion features (you don't need to enable
-#  this, if it's already enabled in /etc/bash.bashrc and /etc/profile
-#  sources /etc/bash.bashrc).
+## Enable programmable completion features
 if ! shopt -oq posix; then
+{{- if .isMac }}
+  ## Homebrew: bash-completion@2 needs bash 4.2+; the v1 package works on macOS's bash 3.2
+  _bc2="${HOMEBREW_PREFIX:-/opt/homebrew}/etc/profile.d/bash_completion.sh"
+  _bc1="${HOMEBREW_PREFIX:-/opt/homebrew}/etc/bash_completion"
+  if (( BASH_VERSINFO[0] > 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] >= 2) )) && [ -r "$_bc2" ]; then
+    . "$_bc2"
+  elif [ -r "$_bc1" ]; then
+    . "$_bc1"
+  fi
+  unset _bc1 _bc2
+{{- else }}
   if [ -f /usr/share/bash-completion/bash_completion ]; then
     . /usr/share/bash-completion/bash_completion
   elif [ -f /etc/bash_completion ]; then
     . /etc/bash_completion
   fi
+{{- end }}
 fi
-
 
 ## Opening neovim in tmux when connected via SSH crashes the tmux server,
 #  unless the TMUX env var is set to something (anything).
 #  https://github.com/tmux/tmux/issues/3983#issuecomment-2224545592
-# if [[ -n "$SSH_CONNECTION" ]] && [[ -z "$TMUX" ]]; then
-#   export TMUX=1
-# fi
-
-
 if [ -n "$SSH_CONNECTION" ] && [ -z "$TMUX" ] && [[ $TERM == *sixel* || $TERM == termix* ]]; then
   export TMUX=1
 fi
 
-
 ## Source ~/.local/bin/env if it exists
 [ ! -f "{{ .chezmoi.homeDir }}/.local/bin/env" ] || . "{{ .chezmoi.homeDir }}/.local/bin/env"
 
-
-## Source .bash_dots_loader file
+## Source .bash_loader/main
 if [[ -f "{{ .chezmoi.homeDir }}/.bash_loader/main" ]]; then
   . "{{ .chezmoi.homeDir }}/.bash_loader/main"
 fi
 
-
 ## Source ~/.bashrc.local if it exists
-# echo ".bashrc.local exists: $([ -f {{ .chezmoi.homeDir }}/.bashrc.local ])"
 if [[ -f "{{ .chezmoi.homeDir }}/.bashrc.local" ]]; then
-  # echo "Sourcing ~/.bashrc.local"
   . "{{ .chezmoi.homeDir }}/.bashrc.local"
 fi
-
 
 ## Source .bash_aliases if it exists
 if [ -f ~/.bash_aliases ]; then

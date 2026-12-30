@@ -80,7 +80,7 @@ bindkey -e
   for dir in "${dirs[@]}"; do
     mkdir -p "$dir"
     chmod 755 "$dir"
-    chown jack:jack "$dir" 2>/dev/null || true
+    chown "$USER" "$dir" 2>/dev/null || true
   done
 }
 
@@ -212,6 +212,11 @@ fi
 ## Completion system styling
 zstyle ':completion:*' menu select                              # Visual menu for completion
 zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'      # Case-insensitive completion
+{{ if .isMac -}}
+## macOS has no LS_COLORS. Use GNU dircolors (brew install coreutils) if present.
+export CLICOLOR=1
+(( $+commands[gdircolors] )) && eval "$(gdircolors -b)"
+{{ end -}}
 zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"        # Colored completion (uses LS_COLORS)
 zstyle ':completion:*' group-name ''                            # Group completions by category
 zstyle ':completion:*:descriptions' format '%B%d%b'            # Bold category descriptions
@@ -222,8 +227,11 @@ zstyle ':completion:*' rehash true                              # Auto-find new 
 zstyle ':completion:*' accept-exact '*(N)'                      # Speed up by accepting exact matches
 zstyle ':completion:*' use-cache on                             # Use completion cache
 zstyle ':completion:*' cache-path ~/.zsh/cache                  # Cache location
-zstyle ':completion:*:*:kill:*:processes' list-colors '=(#b) #([0-9]#)*=0=01;31'  # Colored kill completion
-zstyle ':completion:*:kill:*' command 'ps -u $USER -o pid,%cpu,tty,cputime,cmd'   # Better kill menu
+{{- if .isMac }}
+zstyle ':completion:*:kill:*' command 'ps -u $USER -o pid,%cpu,tty,cputime,comm'   # Better kill menu
+{{- else }}
+zstyle ':completion:*:kill:*' command 'ps -u $USER -o pid,%cpu,tty,cputime,cmd'    # Better kill menu
+{{- end }}
 
 ## Enable Bash completions in Zsh
 autoload -U +X bashcompinit
@@ -394,7 +402,27 @@ bindkey '^[[D' backward-char            # Left arrow
 bindkey '^[[C' forward-char             # Right arrow
 bindkey '^[OD' backward-char            # Left arrow (application mode)
 bindkey '^[OC' forward-char             # Right arrow (application mode)
+{{ if .isMac -}}
+## macOS-only keybindings
+#  Terminals on macOS disagree about what Option+Arrow, Home and End send.
+#  Binding every known variant is harmless: unused sequences never fire.
+#  Check what your terminal sends with: Ctrl+V, then press the key.
 
+## Option+Left / Option+Right: move by word
+bindkey '^[b' backward-word             # Terminal.app default (Esc b)
+bindkey '^[f' forward-word              # Terminal.app default (Esc f)
+bindkey '^[[1;3D' backward-word         # iTerm2, Ghostty, kitty, WezTerm
+bindkey '^[[1;3C' forward-word
+bindkey '^[^[[D' backward-word          # Terminal.app variant
+bindkey '^[^[[C' forward-word
+
+## Option+Delete: delete the next word (Option+Backspace is bound in the shared block)
+bindkey '^[[3;3~' kill-word
+
+## Home / End in application-cursor mode
+bindkey '^[OH' beginning-of-line
+bindkey '^[OF' end-of-line
+{{- end }}
 #################
 # Local Configs #
 #################
