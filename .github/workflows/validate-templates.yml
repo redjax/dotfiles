@@ -11,17 +11,11 @@ permissions:
 jobs:
   validate-templates:
     name: Validate Chezmoi templates (${{ matrix.profile }})
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - profile: linux
-            os: ubuntu-latest
-          - profile: wsl
-            os: ubuntu-latest
-          - profile: mac
-            os: macos-latest
+        profile: [linux, wsl, mac]
     ## Mise tools to install/enable in the pipeline
     env:
       MISE_ENABLE_TOOLS: chezmoi,shellcheck,shfmt
@@ -30,8 +24,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - name: Install zsh and jq (Linux)
-        if: runner.os == 'Linux'
+      - name: Install zsh and jq
         run: sudo apt-get update && sudo apt-get install -y zsh jq
 
       - name: Install tools from .mise.toml
