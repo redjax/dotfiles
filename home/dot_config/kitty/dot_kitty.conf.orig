@@ -2990,14 +2990,3 @@
 #: }}}
 
 #: }}}
-
-## --- KEEP THIS AT THE BOTTOM ---
-
-## Load local, untracked overrides file
-#  Detects the following filenames in ~/.config/kitty:
-#    - local.conf
-#    - kitty.local.conf
-#    - local.kitty.conf
-globinclude local.conf
-globinclude kitty.local.conf
-globinclude local.kitty.conf
