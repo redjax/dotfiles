@@ -4,7 +4,92 @@ set -euo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd -- "$SCRIPT_DIR/../.." && pwd)"
 
-PROFILE="${1:-linux}"
+## List the profiles that have a .ci/data.<profile>.json overlay file.
+available_profiles() {
+  local f name
+  for f in "$REPO_ROOT"/.ci/data.*.json; do
+    [[ -e "$f" ]] || continue
+    name="${f##*/data.}"
+    name="${name%.json}"
+    printf '%s ' "$name"
+  done
+}
+
+usage() {
+  local profiles
+  profiles="$(available_profiles)"
+
+  cat << EOF
+Usage: ${0##*/} [OPTIONS] [PROFILE]
+
+Render chezmoi templates, then run syntax checks and test the rendered
+startp files. Uses ShellCheck for bash and \`zsh -n\` for ZSH.
+
+Tests Mac-specific configurations using an array of known-incompatible
+Bash lines. Comprehensive tests for Mac configuration is not implemented.
+
+Note:
+  Add "# mac-ok" to the end of a line to allow a construct the lint flags.
+  Comment lines are ignored.
+
+Requires:
+  - chezmoi
+  - shellcheck
+  - zsh
+  - jq
+
+Arguments:
+  PROFILE  Profile to validate (default: linux).
+           Available: ${profiles:-none found}
+
+Options:
+  -p, --profile NAME  Same as the PROFILE argument.
+  -h, --help          Show this help and exit.
+
+Exit status:
+  0  all checks passed
+  1  a template failed to render or a shell check failed
+  2  invalid usage (unknown option or profile)
+
+Examples:
+  ${0##*/}              # validate the linux profile
+  ${0##*/} mac          # validate the mac profile
+  ${0##*/} -p wsl       # same, using the option form
+EOF
+}
+
+PROFILE="linux"
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -h | --help)
+      usage
+      exit 0
+      ;;
+    -p | --profile)
+      if [[ $# -lt 2 ]]; then
+        echo "ERROR: $1 requires a profile name" >&2
+        exit 2
+      fi
+      PROFILE="$2"
+      shift 2
+      ;;
+    --profile=*)
+      PROFILE="${1#--profile=}"
+      shift
+      ;;
+    -*)
+      echo "ERROR: Unknown option: $1" >&2
+      echo >&2
+      usage >&2
+      exit 2
+      ;;
+    *)
+      PROFILE="$1"
+      shift
+      ;;
+  esac
+done
 
 CHEZMOI_CONFIG="$REPO_ROOT/.ci/chezmoi.toml"
 BASE_DATA="$REPO_ROOT/.ci/data.json"
@@ -13,13 +98,19 @@ SOURCE_DIR="$REPO_ROOT/home"
 SHELLCHECK_CONFIG="$REPO_ROOT/.shellcheckrc"
 INIT_TEMPLATE="$SOURCE_DIR/.chezmoi.toml.tmpl"
 
+if [[ ! -f "$PROFILE_DATA" ]]; then
+  echo "ERROR: Unknown profile '$PROFILE' (no $PROFILE_DATA)" >&2
+  echo "Available profiles: $(available_profiles)" >&2
+  exit 2
+fi
+
 ## Temporary directory for rendered shell startup files and merged data.
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
 CHEZMOI_DATA="$TMP_DIR/data.merged.json"
 
-for file in "$CHEZMOI_CONFIG" "$BASE_DATA" "$PROFILE_DATA" "$SHELLCHECK_CONFIG" "$INIT_TEMPLATE"; do
+for file in "$CHEZMOI_CONFIG" "$BASE_DATA" "$SHELLCHECK_CONFIG" "$INIT_TEMPLATE"; do
   if [[ ! -f "$file" ]]; then
     echo "ERROR: Required file not found: $file" >&2
     exit 1
@@ -119,6 +210,41 @@ EXCLUDES=(
   '*.md'
 )
 
+## Constructs that break on macOS (Bash 3.2 / BSD userland). Matched against the
+#  RENDERED bash files for the mac profile only. Comment lines are ignored.
+#  Append "# mac-ok" to a line to allow it.
+MAC_DENYLIST=(
+  '(^|[^a-z])(mapfile|readarray)([^a-z]|$)'
+  'source <\('
+  'declare -A'
+  '\$\{[A-Za-z_]+(,,|\^\^)'
+  'stat (--format|-c )'
+  'readlink -f'
+  'date -d'
+  'xargs -r'
+  '(^|[^g])ls [^|]*--color'
+  'grep [^|]*-[a-zA-Z]*P'
+)
+
+## Fail if a rendered file contains a denylisted construct.
+#  Usage: lint_mac_file <rendered file> <label>
+lint_mac_file() {
+  local rendered="$1" label="$2" pattern out rc=0
+  local nl=$'\n'
+  for pattern in "${MAC_DENYLIST[@]}"; do
+    out="$(grep -nE -- "$pattern" "$rendered" |
+      grep -vE '^[0-9]+:[[:space:]]*#' |
+      grep -v '# mac-ok' || true)"
+    if [[ -n "$out" ]]; then
+      echo "  MAC-INCOMPATIBLE ($pattern) in $label:" >&2
+      ## Indent every line of $out by four spaces.
+      printf '    %s\n' "${out//$nl/$nl    }" >&2
+      rc=1
+    fi
+  done
+  return "$rc"
+}
+
 ## Render (or copy) a file, then syntax-check it with the given shell.
 #  Usage: check_shell_file <bash|zsh> <source file>
 check_shell_file() {
@@ -161,6 +287,11 @@ check_shell_file() {
       echo "OK"
     else
       echo "SHELLCHECK FAILED"
+      EXTRA_SYNTAX_FAILURES=$((EXTRA_SYNTAX_FAILURES + 1))
+    fi
+
+    ## macOS compatibility lint (mac profile, bash files only)
+    if [[ "$PROFILE" == "mac" ]] && ! lint_mac_file "$rendered" "$relative_path"; then
       EXTRA_SYNTAX_FAILURES=$((EXTRA_SYNTAX_FAILURES + 1))
     fi
   fi
