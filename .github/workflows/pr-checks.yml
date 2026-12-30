@@ -32,6 +32,8 @@ jobs:
             templates:
               - *common
               - 'home/**'
+              - '.ci/**'
+              - '.shellcheckrc'
               - 'scripts/quality/validate-templates.sh'
               - '.github/workflows/validate-templates.yml'
             scripts:
