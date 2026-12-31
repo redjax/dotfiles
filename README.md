@@ -61,7 +61,7 @@ At some point in 2016, I started putting scripts and configurations in a git rep
 ## Quick Start
 
 > [!NOTE]
-> Once your dotfiles are managed by `chezmoi`, you do not (read: *should* not) manually edit these files. If you want to make a change, use `chezmoi edit $FILE` if the file is managed by `chezmoi`. For example, to make a change to your `~/.bashrc`, run `chezmoi edit ~/.bashrc`.
+> Once your dotfiles are managed by `chezmoi`, you do not (read: *should* not) manually edit them anymore. If you want to make a change, use `chezmoi edit $FILE` if the file is managed by `chezmoi`. For example, to make a change to your `~/.bashrc`, run `chezmoi edit ~/.bashrc`. You can also edit the file directly in `~/.local/share/chezmoi`.
 >
 > If you do make manual changes (either out of habit, or installing a program/running an Ansible script that edits a file managed by `chezmoi`), you can run `chezmoi merge $FILE` and manually merge those changes into the `chezmoi` template/file.
 >
