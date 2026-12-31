@@ -2,5 +2,6 @@
 dot_config/tmux/plugins/
 
 install.sh
+!scripts/release/include/install.sh
 
 dist/

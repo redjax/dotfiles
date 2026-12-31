@@ -40,9 +40,12 @@
 
 - [Overview](#overview)
 - [Quick Start](#quick-start)
+- [Releases](#releases)
   - [init-dotfiles.sh Quickstart script](#init-dotfilessh-quickstart-script)
   - [Quick Start Instructions](#quick-start-instructions)
 - [Usage](#usage)
+  - [Dry Run](#dry-run)
+  - [Diff and Merge](#diff-and-merge)
   - [Synchronizing Changes](#synchronizing-changes)
   - [Cheat-Sheet](#cheat-sheet)
 - [Links](#links)
@@ -61,13 +64,29 @@ At some point in 2016, I started putting scripts and configurations in a git rep
 ## Quick Start
 
 > [!NOTE]
-> Once your dotfiles are managed by `chezmoi`, you do not (read: *should* not) manually edit these files. If you want to make a change, use `chezmoi edit $FILE` if the file is managed by `chezmoi`. For example, to make a change to your `~/.bashrc`, run `chezmoi edit ~/.bashrc`.
+> Once your dotfiles are managed by `chezmoi`, you do not (read: *should* not) manually edit them anymore. If you want to make a change, use `chezmoi edit $FILE` if the file is managed by `chezmoi`. For example, to make a change to your `~/.bashrc`, run `chezmoi edit ~/.bashrc`. You can also edit the file directly in `~/.local/share/chezmoi`.
 >
 > If you do make manual changes (either out of habit, or installing a program/running an Ansible script that edits a file managed by `chezmoi`), you can run `chezmoi merge $FILE` and manually merge those changes into the `chezmoi` template/file.
 >
 > Any time you make changes to your `chezmoi` repository, you should also [synchronize the changes](#synchronizing-changes).
 >
 > Files in the [`home/` directory](./home/) will be rendered with `chezmoi apply`. Chezmoi uses conventions like `dot_config`, which becomes `.config/`, and `executable_some-script-name.sh` to create a script named `some-script-name.sh` with `chmod +x` permissions.
+
+## Releases
+
+New releases are created when I manually trigger the [`create-release.yml` pipeline](./.github/workflows/create-release.yml). You can find them on the [releases page](https://github.com/redjax/dotfiles/releases).
+
+A pipeline run where the bump selection is `major`, `minor`, or `patch` will create a new tag based on the previous one. For example, if `major` is the bump type and the last released tag was `v0.1.1`, the new release would be `v1.0.0`.
+
+The pipeline can also create snapshots/pre-releases, which follow the convention of `snapshot-<commitish>`, where `commitish` is the commit's shorthash, branch name, tag, etc when the snapshot was requested.
+
+Releases created by the pipeline include:
+
+- An up to date (as of snapshot/release creation) `chezmoi` binary for the release's platform
+- A copy of the [`home` templates](./home/) Chezmoi templates directory
+- A copy of the [`scripts/release/include/install.sh`](./scripts/release/include/install.sh) script
+- A `VERSION` file with release metadata
+- A `README.md` with the current version and instructions for rendering the dotfiles and installing them
 
 ### init-dotfiles.sh Quickstart script
 
@@ -183,6 +202,13 @@ esac
 
 - Install `chezmoi`: `sh -c "$(curl -fsLS get.chezmoi.io)" -- -b $HOME/.local/bin`
   - Run `exec $SHELL` after installing for the first time
+  - Make sure `~/.local/bin` is in your `$PATH`.
+    - If it is not, add this to your `~/.bashrc`:
+
+      ```shell
+      export PATH="${PATH}:$HOME/.local/bin
+      ```
+
 - Initialize with this repository
   - `chezmoi init redjax`
     - `chezmoi` will automatically find `github.com/redjax/dotfiles`
@@ -196,11 +222,15 @@ esac
 
 ## Usage
 
-After installing `chezmoi` and initializing your home directory with `chezmoi apply -v`, you should no longer directly edit `chezmoi`-managed dotfiles. Instead, use the `chezmoi edit $FILE` command. For example, to edit your `~/.bashrc`, run `chezmoi edit ~/.bashrc`.
+After installing `chezmoi` and initializing your home directory with `chezmoi apply -v`, you should no longer directly edit files managed by `chezmoi`. Instead, use the `chezmoi edit $FILE` command. For example, to edit your `~/.bashrc`, run `chezmoi edit ~/.bashrc`.
 
-Chezmoi clones to `~/.local/share/chezmoi`. You can get here in the terminal by running `chezmoi cd`, or open the path in a text editor like VSCode. This is essentially the same as running `chezmoi edit $FILE`. After making changes to files in `~/.local/share/chezmoi`, run `chezmoi apply` regenerate changed dotfiles.
+When you run `chezmoi apply`, Chezmoi clones this repository to `~/.local/share/chezmoi`. You can get here in the terminal by running `chezmoi cd`, or open the path directly in a text editor like VSCode. This is essentially the same as running `chezmoi edit $FILE`. After making changes to files in `~/.local/share/chezmoi`, run `chezmoi apply` regenerate changed dotfiles.
+
+### Dry Run
 
 You can do a "dry run" of the `chezmoi apply` command to see everything that would change before actually applying those changes. Use the command: `chezmoi apply --dry-run --verbose` to do a dry run.
+
+### Diff and Merge
 
 Sometimes a program will either automatically append lines to your `~/.bashrc`, or will suggest you do so and provide commands you can copy/paste to automatically add the required init lines. This will cause conflicts with your `chezmoi`-managed version of the file. To fix this, use the `chezmoi merge $FILE` command, i.e. `chezmoi merge ~/.bashrc`. This will open a merge tool (`vimdiff` by default), where you can compare the changes and automatically add them to your `chezmoi` template file (`dot_filename.tmpl`).
 
