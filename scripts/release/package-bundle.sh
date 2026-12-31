@@ -12,6 +12,12 @@ OUT="${5:?output directory required}"
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd -- "$SCRIPT_DIR/../.." && pwd)"
+INCLUDE_DIR="$SCRIPT_DIR/include"
+
+if [[ ! -f "$INCLUDE_DIR/install.sh" ]]; then
+  echo "ERROR: Missing $INCLUDE_DIR/install.sh" >&2
+  exit 1
+fi
 
 NAME="dotfiles-${OS}-${ARCH}-${TAG}"
 WORK="$(mktemp -d)"
@@ -22,7 +28,7 @@ mkdir -p "$STAGE/source" "$OUT"
 OUT="$(cd "$OUT" && pwd)"
 
 cp -R "$REPO_ROOT/home/." "$STAGE/source/"
-cp -R "$REPO_ROOT/release/include/." "$STAGE/"
+cp -R "$INCLUDE_DIR/." "$STAGE/"
 cp "$BIN" "$STAGE/chezmoi"
 chmod +x "$STAGE/chezmoi" "$STAGE/install.sh"
 
