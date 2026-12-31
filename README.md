@@ -40,6 +40,7 @@
 
 - [Overview](#overview)
 - [Quick Start](#quick-start)
+- [Releases](#releases)
   - [init-dotfiles.sh Quickstart script](#init-dotfilessh-quickstart-script)
   - [Quick Start Instructions](#quick-start-instructions)
 - [Usage](#usage)
@@ -70,6 +71,14 @@ At some point in 2016, I started putting scripts and configurations in a git rep
 > Any time you make changes to your `chezmoi` repository, you should also [synchronize the changes](#synchronizing-changes).
 >
 > Files in the [`home/` directory](./home/) will be rendered with `chezmoi apply`. Chezmoi uses conventions like `dot_config`, which becomes `.config/`, and `executable_some-script-name.sh` to create a script named `some-script-name.sh` with `chmod +x` permissions.
+
+## Releases
+
+New releases are created when I manually trigger the [`create-release.yml` pipeline](./.github/workflows/create-release.yml). You can find them on the [releases page](https://github.com/redjax/dotfiles/releases).
+
+A pipeline run where the bump selection is `major`, `minor`, or `patch` will create a new tag based on the previous one. For example, if `major` is the bump type and the last released tag was `v0.1.1`, the new release would be `v1.0.0`.
+
+The pipeline can also create snapshots/pre-releases, which follow the convention of `snapshot-<commitish>`, where `commitish` is the commit's shorthash, branch name, tag, etc when the snapshot was requested.
 
 ### init-dotfiles.sh Quickstart script
 
