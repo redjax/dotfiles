@@ -10,25 +10,18 @@ Render and apply these dotfiles using the bundled chezmoi binary.
 Options:
   -n, --dry-run          Show what would change without writing dotfiles.
                          (chezmoi init still runs, since apply needs its config.)
-      --sandbox          Copy the chezmoi source to ./sandbox (inside this
-                         bundle) instead of the default source directory.
-  -o, --output-dir PATH  Copy the chezmoi source to PATH instead of the default
-                         source directory. Takes precedence over --sandbox.
-      --replace          Move an existing, non-empty source directory aside
+      --sandbox          Render everything into ./sandbox for inspection.
+  -o, --output-dir PATH  Same as --sandbox, but render into given PATH instead of ./sandbox.
+      --replace          Move an existing, non-empty directory aside
                          (to <dir>.bak.<timestamp>) instead of aborting.
-      --install-bin      Also copy the bundled chezmoi to ~/.local/bin.
+      --install-bin      Also copy the bundled chezmoi to ~/.local/bin (installs Chezmoi).
   -h, --help             Show this help and exit.
 
-Steps:
+Default steps (install):
   1. Copy ./source to the chezmoi source directory
-     (default: $XDG_DATA_HOME/chezmoi, or ~/.local/share/chezmoi;
-      overridden by --sandbox or -o/--output-dir).
+     ($XDG_DATA_HOME/chezmoi, default ~/.local/share/chezmoi).
   2. Run `chezmoi init` (generates the config; prompts for git identity)
   3. Run `chezmoi apply`  (renders and writes files into $HOME)
-
-Note: --sandbox and -o/--output-dir only change where the source is copied.
-Steps 2 and 3 still run against your home directory.
-Add --dry-run to preview without writing anything.
 EOF
 }
 
@@ -60,7 +53,8 @@ while [ $# -gt 0 ]; do
       fi
       ;;
     -h | --help)
-      usage; exit 0
+      usage
+      exit 0
       ;;
     *)
       echo "ERROR: Unknown option: $1" >&2
@@ -76,26 +70,10 @@ CHEZMOI="$DIR/chezmoi"
 BUNDLE_SOURCE="$DIR/source"
 SRC_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/chezmoi"
 
-## Override the source directory for --sandbox / -o.
-if [ -n "$OUTPUT_DIR" ]; then
-  mkdir -p "$OUTPUT_DIR"
-  SRC_DIR="$(cd "$OUTPUT_DIR" && pwd)"
-elif [ "$SANDBOX" -eq 1 ]; then
-  mkdir -p "$DIR/sandbox"
-  SRC_DIR="$DIR/sandbox"
-fi
-
 if [ ! -d "$BUNDLE_SOURCE" ]; then
   echo "ERROR: Bundled source not found: $BUNDLE_SOURCE" >&2
   exit 1
 fi
-
-case "$SRC_DIR" in
-  "$HOME" | "$BUNDLE_SOURCE" | "$BUNDLE_SOURCE"/*)
-    echo "ERROR: Refusing to use $SRC_DIR as the source directory." >&2
-    exit 1
-    ;;
-esac
 
 chmod +x "$CHEZMOI" 2> /dev/null || true
 
@@ -110,29 +88,120 @@ if ! "$CHEZMOI" --version > /dev/null 2>&1; then
   exit 1
 fi
 
-## Place the source in the chosen directory.
-if [ -d "$SRC_DIR" ] && [ -n "$(ls -A "$SRC_DIR" 2> /dev/null)" ]; then
-  if [ "$REPLACE" -eq 1 ]; then
-    BACKUP="$SRC_DIR.bak.$(date +%Y%m%d%H%M%S)"
-    mv "$SRC_DIR" "$BACKUP"
-    echo "Moved existing source to $BACKUP"
-  else
-    echo "ERROR: $SRC_DIR already exists and is not empty." >&2
-    echo "Re-run with --replace to move it aside." >&2
-    exit 1
-  fi
-fi
-
-mkdir -p "$SRC_DIR"
-cp -R "$BUNDLE_SOURCE/." "$SRC_DIR/"
-echo "Source copied to $SRC_DIR"
-
 ## Without a terminal, prompts take their defaults instead of failing.
 if [ -t 0 ]; then
   INIT_FLAGS=""
 else
   INIT_FLAGS="--promptDefaults --no-tty"
 fi
+
+## Move a non-empty directory aside (with --replace) or abort.
+ensure_empty_dir() {
+  _dir="$1"
+  _hint="$2"
+  if [ -d "$_dir" ] && [ -n "$(ls -A "$_dir" 2> /dev/null)" ]; then
+    if [ "$REPLACE" -eq 1 ]; then
+      _backup="$_dir.bak.$(date +%Y%m%d%H%M%S)"
+      mv "$_dir" "$_backup"
+      echo "Moved existing directory to $_backup"
+    else
+      echo "ERROR: $_dir already exists and is not empty." >&2
+      echo "$_hint" >&2
+      exit 1
+    fi
+  fi
+  mkdir -p "$_dir"
+}
+
+install_bin() {
+  mkdir -p "$HOME/.local/bin"
+  cp "$CHEZMOI" "$HOME/.local/bin/chezmoi"
+  echo "Installed chezmoi to $HOME/.local/bin/chezmoi"
+}
+
+## Sandbox / output-dir mode: render only, nothing is installed or executed.
+if [ "$SANDBOX" -eq 1 ] || [ -n "$OUTPUT_DIR" ]; then
+  if [ -z "$OUTPUT_DIR" ]; then
+    OUTPUT_DIR="$DIR/sandbox"
+  fi
+
+  mkdir -p "$OUTPUT_DIR"
+  OUT="$(cd "$OUTPUT_DIR" && pwd)"
+  HOME_OUT="$OUT/home"
+  SCRIPTS_OUT="$OUT/scripts"
+
+  case "$OUT" in
+    "$HOME" | "$SRC_DIR" | "$SRC_DIR"/* | "$BUNDLE_SOURCE" | "$BUNDLE_SOURCE"/*)
+      echo "ERROR: Refusing to render into $OUT." >&2
+      exit 1
+      ;;
+  esac
+
+  ensure_empty_dir "$OUT" "Re-run with --replace to move it aside, or choose another path."
+
+  TMP_DIR="$(mktemp -d)"
+  trap 'rm -rf "$TMP_DIR"' EXIT INT TERM
+
+  cz() {
+    "$CHEZMOI" \
+      --source "$BUNDLE_SOURCE" \
+      --config "$TMP_DIR/chezmoi.toml" \
+      --persistent-state "$TMP_DIR/state.boltdb" \
+      --no-pager \
+      "$@"
+  }
+
+  echo "Running chezmoi init (temporary config)"
+  # shellcheck disable=SC2086
+  cz init $INIT_FLAGS
+
+  if [ "$DRY_RUN" -eq 1 ]; then
+    echo "Running chezmoi apply --dry-run (destination: $HOME_OUT)"
+    cz --destination "$HOME_OUT" apply --exclude=scripts --dry-run --verbose
+  else
+    mkdir -p "$HOME_OUT" "$SCRIPTS_OUT"
+
+    echo "Rendering files into $HOME_OUT"
+    cz --destination "$HOME_OUT" apply --exclude=scripts --verbose
+
+    echo "Rendering run_* scripts into $SCRIPTS_OUT (not executed)"
+    find "$BUNDLE_SOURCE" -type f -name 'run_*' | while IFS= read -r f; do
+      rel="${f#"$BUNDLE_SOURCE"/}"
+      case "$rel" in
+        *.tmpl)
+          dest="$SCRIPTS_OUT/${rel%.tmpl}"
+          mkdir -p "$(dirname "$dest")"
+          if ! cz execute-template < "$f" > "$dest"; then
+            echo "WARNING: Failed to render $rel" >&2
+            rm -f "$dest"
+          fi
+          ;;
+        *)
+          dest="$SCRIPTS_OUT/$rel"
+          mkdir -p "$(dirname "$dest")"
+          cp "$f" "$dest"
+          ;;
+      esac
+    done
+
+    echo "Rendered files:   $HOME_OUT"
+    echo "Rendered scripts: $SCRIPTS_OUT"
+    echo
+    echo "Contents of $OUT:"
+    ls -la "$OUT"
+  fi
+
+  if [ "$INSTALL_BIN" -eq 1 ]; then
+    install_bin
+  fi
+
+  echo "Done."
+  exit 0
+fi
+
+## Default mode: copy the source to the chezmoi source directory and apply.
+ensure_empty_dir "$SRC_DIR" "Re-run with --replace to move it aside."
+cp -R "$BUNDLE_SOURCE/." "$SRC_DIR/"
 
 echo "Running chezmoi init"
 # shellcheck disable=SC2086
@@ -146,9 +215,7 @@ else
 fi
 
 if [ "$INSTALL_BIN" -eq 1 ]; then
-  mkdir -p "$HOME/.local/bin"
-  cp "$CHEZMOI" "$HOME/.local/bin/chezmoi"
-  echo "Installed chezmoi to $HOME/.local/bin/chezmoi"
+  install_bin
 fi
 
 echo "Done."
