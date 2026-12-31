@@ -80,6 +80,14 @@ A pipeline run where the bump selection is `major`, `minor`, or `patch` will cre
 
 The pipeline can also create snapshots/pre-releases, which follow the convention of `snapshot-<commitish>`, where `commitish` is the commit's shorthash, branch name, tag, etc when the snapshot was requested.
 
+Releases created by the pipeline include:
+
+- An up to date (as of snapshot/release creation) `chezmoi` binary for the release's platform
+- A copy of the [`home` templates](./home/) Chezmoi templates directory
+- A copy of the [`scripts/release/include/install.sh`](./scripts/release/include/install.sh) script
+- A `VERSION` file with release metadata
+- A `README.md` with the current version and instructions for rendering the dotfiles and installing them
+
 ### init-dotfiles.sh Quickstart script
 
 If you are comfortable cURLing this script and executing it, you can run:
