@@ -32,6 +32,31 @@ cp -R "$INCLUDE_DIR/." "$STAGE/"
 cp "$BIN" "$STAGE/chezmoi"
 chmod +x "$STAGE/chezmoi" "$STAGE/install.sh"
 
+## Version metadata
+COMMIT="$(git -C "$REPO_ROOT" rev-parse HEAD 2> /dev/null || echo unknown)"
+REPO_SLUG="${GITHUB_REPOSITORY:-redjax/dotfiles}"
+
+cat > "$STAGE/VERSION" << EOF
+version: ${TAG}
+commit: ${COMMIT}
+os: ${OS}
+arch: ${ARCH}
+EOF
+
+if [[ "$TAG" =~ ^v[0-9] ]]; then
+  VERSION_STRING="[${TAG}](https://github.com/${REPO_SLUG}/releases/tag/${TAG})"
+elif [[ "$COMMIT" != "unknown" ]]; then
+  VERSION_STRING="[${TAG}](https://github.com/${REPO_SLUG}/commit/${COMMIT})"
+else
+  VERSION_STRING="${TAG}"
+fi
+
+README="$STAGE/README.md"
+if [[ -f "$README" ]]; then
+  sed "s|{{VERSION}}|${VERSION_STRING}|g" "$README" > "$README.tmp"
+  mv "$README.tmp" "$README"
+fi
+
 (
   cd "$WORK"
   tar -czf "$OUT/$NAME.tar.gz" "$NAME"
