@@ -183,6 +183,13 @@ esac
 
 - Install `chezmoi`: `sh -c "$(curl -fsLS get.chezmoi.io)" -- -b $HOME/.local/bin`
   - Run `exec $SHELL` after installing for the first time
+  - Make sure `~/.local/bin` is in your `$PATH`.
+    - If it is not, add this to your `~/.bashrc`:
+
+      ```shell
+      export PATH="${PATH}:$HOME/.local/bin
+      ```
+
 - Initialize with this repository
   - `chezmoi init redjax`
     - `chezmoi` will automatically find `github.com/redjax/dotfiles`
