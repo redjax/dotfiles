@@ -203,7 +203,7 @@ esac
 
 ## Usage
 
-After installing `chezmoi` and initializing your home directory with `chezmoi apply -v`, you should no longer directly edit `chezmoi`-managed dotfiles. Instead, use the `chezmoi edit $FILE` command. For example, to edit your `~/.bashrc`, run `chezmoi edit ~/.bashrc`.
+After installing `chezmoi` and initializing your home directory with `chezmoi apply -v`, you should no longer directly edit files managed by `chezmoi`. Instead, use the `chezmoi edit $FILE` command. For example, to edit your `~/.bashrc`, run `chezmoi edit ~/.bashrc`.
 
 Chezmoi clones to `~/.local/share/chezmoi`. You can get here in the terminal by running `chezmoi cd`, or open the path in a text editor like VSCode. This is essentially the same as running `chezmoi edit $FILE`. After making changes to files in `~/.local/share/chezmoi`, run `chezmoi apply` regenerate changed dotfiles.
 
