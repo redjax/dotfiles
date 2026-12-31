@@ -4,6 +4,10 @@ This release of my [dotfiles](https://github.com/redjax/dotfiles) includes a [ch
 
 The dotfiles are distributed this way because rendering them substitutes values derived from the host they're rendered on, i.e. your `$HOME` path, the `$USER` running them, and a Git identity. This release method has been in use since [`v0.2.0`](https://github.com/redjax/dotfiles/releases/tag/v0.2.0).
 
+## Version
+
+{{VERSION}}
+
 ## Install
 
 The `./install.sh` script copies `source/` to `~/.local/share/chezmoi`, runs `chezmoi init` (you will be asked whether or not you want to configure git), then runs `chezmoi apply`.
