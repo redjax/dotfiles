@@ -40,9 +40,9 @@
 
 - [Overview](#overview)
 - [Quick Start](#quick-start)
-- [Releases](#releases)
   - [init-dotfiles.sh Quickstart script](#init-dotfilessh-quickstart-script)
   - [Quick Start Instructions](#quick-start-instructions)
+- [Releases](#releases)
 - [Usage](#usage)
   - [Dry Run](#dry-run)
   - [Diff and Merge](#diff-and-merge)
@@ -71,22 +71,6 @@ At some point in 2016, I started putting scripts and configurations in a git rep
 > Any time you make changes to your `chezmoi` repository, you should also [synchronize the changes](#synchronizing-changes).
 >
 > Files in the [`home/` directory](./home/) will be rendered with `chezmoi apply`. Chezmoi uses conventions like `dot_config`, which becomes `.config/`, and `executable_some-script-name.sh` to create a script named `some-script-name.sh` with `chmod +x` permissions.
-
-## Releases
-
-New releases are created when I manually trigger the [`create-release.yml` pipeline](./.github/workflows/create-release.yml). You can find them on the [releases page](https://github.com/redjax/dotfiles/releases).
-
-A pipeline run where the bump selection is `major`, `minor`, or `patch` will create a new tag based on the previous one. For example, if `major` is the bump type and the last released tag was `v0.1.1`, the new release would be `v1.0.0`.
-
-The pipeline can also create snapshots/pre-releases, which follow the convention of `snapshot-<commitish>`, where `commitish` is the commit's shorthash, branch name, tag, etc when the snapshot was requested.
-
-Releases created by the pipeline include:
-
-- An up to date (as of snapshot/release creation) `chezmoi` binary for the release's platform
-- A copy of the [`home` templates](./home/) Chezmoi templates directory
-- A copy of the [`scripts/release/include/install.sh`](./scripts/release/include/install.sh) script
-- A `VERSION` file with release metadata
-- A `README.md` with the current version and instructions for rendering the dotfiles and installing them
 
 ### init-dotfiles.sh Quickstart script
 
@@ -219,6 +203,22 @@ esac
 - Do a dry run with: `chezmoi apply --dry-run --verbose`
 - Let `chezmoi` take over by running: `chezmoi apply -v`
 - Run `exec $SHELL` one last time to reload your shell with the current changes
+
+## Releases
+
+New releases are created when I manually trigger the [`create-release.yml` pipeline](./.github/workflows/create-release.yml). You can find them on the [releases page](https://github.com/redjax/dotfiles/releases).
+
+A pipeline run where the bump selection is `major`, `minor`, or `patch` will create a new tag based on the previous one. For example, if `major` is the bump type and the last released tag was `v0.1.1`, the new release would be `v1.0.0`.
+
+The pipeline can also create snapshots/pre-releases, which follow the convention of `snapshot-<commitish>`, where `commitish` is the commit's shorthash, branch name, tag, etc when the snapshot was requested.
+
+Releases created by the pipeline include:
+
+- An up to date (as of snapshot/release creation) `chezmoi` binary for the release's platform
+- A copy of the [`home` templates](./home/) Chezmoi templates directory
+- A copy of the [`scripts/release/include/install.sh`](./scripts/release/include/install.sh) script
+- A `VERSION` file with release metadata
+- A `README.md` with the current version and instructions for rendering the dotfiles and installing them
 
 ## Usage
 
