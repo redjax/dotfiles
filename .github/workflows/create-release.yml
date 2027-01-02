@@ -65,7 +65,7 @@ jobs:
       - name: Download chezmoi
         env:
           # renovate: datasource=github-releases depName=twpayne/chezmoi
-          CHEZMOI_VERSION: v2.75.0
+          CHEZMOI_VERSION: v2.75.1
         run: |
           ./scripts/release/download-chezmoi.sh \
             "$CHEZMOI_VERSION" "${{ matrix.os }}" "${{ matrix.arch }}" \
